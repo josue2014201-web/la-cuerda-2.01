@@ -1,25 +1,31 @@
-
 const $ = id => document.getElementById(id);
 
 const USER_KEY = "lacuerda2.userSongs.v1";
 const FAVORITES_KEY = "lacuerda2.favorites.v1";
 const CATALOG_KEY = "lacuerda2.catalog.v1";
+const RECENT_KEY = "lacuerda2.recent.v1";
 
 const CATALOG_URL = "./data/songs.json";
 const SYNC_INTERVAL = 15 * 60 * 1000;
 
 let catalogSongs = [];
 let userSongs = [];
+let songs = [];
+
 let favoriteIds = new Set(
   JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]")
 );
 
-let songs = [];
+let recentIds = JSON.parse(
+  localStorage.getItem(RECENT_KEY) || "[]"
+);
+
 let current = null;
 let transpose = 0;
 let mode = "Guitarra";
 let editing = null;
 let catalogFilter = "Todos";
+let activeGenre = "Todos";
 
 function loadSavedData() {
   const savedUsers = localStorage.getItem(USER_KEY);
@@ -27,10 +33,10 @@ function loadSavedData() {
   if (savedUsers) {
     userSongs = JSON.parse(savedUsers);
   } else {
-    // Preserve songs from the previous version.
     userSongs = JSON.parse(
       localStorage.getItem("lacuerda2.songs.v1") || "[]"
     );
+
     localStorage.setItem(USER_KEY, JSON.stringify(userSongs));
   }
 
@@ -43,14 +49,12 @@ function loadSavedData() {
 
 function refreshSongs() {
   songs = [
-    ...catalogSongs.map(s => ({
-      ...s,
-      favorite: favoriteIds.has(s.id),
+    ...catalogSongs.map(song => ({
+      ...song,
       sourceType: "catalog"
     })),
-    ...userSongs.map(s => ({
-      ...s,
-      favorite: favoriteIds.has(s.id),
+    ...userSongs.map(song => ({
+      ...song,
       sourceType: "personal"
     }))
   ];
@@ -67,6 +71,13 @@ function saveFavorites() {
   );
 }
 
+function saveRecent() {
+  localStorage.setItem(
+    RECENT_KEY,
+    JSON.stringify(recentIds)
+  );
+}
+
 function esc(value) {
   return String(value || "").replace(/[&<>"']/g, c => ({
     "&": "&amp;",
@@ -78,17 +89,22 @@ function esc(value) {
 }
 
 function show(id) {
-  document.querySelectorAll(".view").forEach(v =>
-    v.classList.remove("active")
+  document.querySelectorAll(".view").forEach(view =>
+    view.classList.remove("active")
   );
 
   $(id).classList.add("active");
 
-  document.querySelectorAll("nav button").forEach(b =>
-    b.classList.toggle("selected", b.dataset.view === id)
+  document.querySelectorAll("nav button").forEach(button =>
+    button.classList.toggle(
+      "selected",
+      button.dataset.view === id
+    )
   );
 
-  if (id === "catalogView") renderCatalog();
+  if (id === "catalogView") {
+    renderCatalog();
+  }
 }
 
 function card(song) {
@@ -99,31 +115,71 @@ function card(song) {
         <div class="song-name">${esc(song.title)}</div>
         <div class="song-artist">${esc(song.artist)}</div>
       </div>
-      <button data-fav="${esc(song.id)}">
-        ${song.favorite ? "♥" : "♡"}
+
+      <button data-fav="${esc(song.id)}"
+              aria-label="Agregar a favoritos">
+        ${favoriteIds.has(song.id) ? "♥" : "♡"}
       </button>
     </div>
   `;
 }
 
-function renderLists() {
-  const query = ($("search").value || "").toLowerCase();
+// HOME PAGE
+function renderHome() {
+  const query = $("search").value.trim().toLowerCase();
 
-  const filtered = songs.filter(song =>
-    (song.title + " " + song.artist)
-      .toLowerCase().includes(query)
-  );
+  let filtered = songs.filter(song => {
+    const searchable = [
+      song.title,
+      song.artist,
+      song.category,
+      song.key
+    ].join(" ").toLowerCase();
+
+    const matchesSearch = searchable.includes(query);
+
+    const matchesGenre =
+      activeGenre === "Todos" ||
+      song.category === activeGenre ||
+      (activeGenre === "Traditional" &&
+       song.category === "Traditional");
+
+    return matchesSearch && matchesGenre;
+  });
+
+  $("homeSongList").innerHTML =
+    filtered.slice(0, 10).map(card).join("") ||
+    '<p class="muted">No encontramos canciones en esta categoría todavía.</p>';
+
+  $("resultsHeading").textContent =
+    query || activeGenre !== "Todos"
+      ? "Resultados"
+      : "Canciones para explorar";
+
+  const recentSongs = recentIds
+    .map(id => songs.find(song => song.id === id))
+    .filter(Boolean);
+
+  $("recentList").innerHTML =
+    recentSongs.slice(0, 5).map(card).join("") ||
+    '<p class="muted">Las canciones que abras aparecerán aquí.</p>';
 
   $("songList").innerHTML =
-    filtered.map(card).join("") ||
-    '<p class="muted">No se encontraron canciones.</p>';
+    songs.slice(0, 10).map(card).join("") ||
+    '<p class="muted">Tu biblioteca está esperando canciones.</p>';
 
+  renderLists();
+}
+
+// FAVORITES
+function renderLists() {
   $("favoriteList").innerHTML =
-    songs.filter(s => favoriteIds.has(s.id))
+    songs.filter(song => favoriteIds.has(song.id))
       .map(card).join("") ||
     '<p class="muted">Todavía no tienes favoritos.</p>';
 }
 
+// CATALOG
 function renderCatalog() {
   const view = $("catalogView");
 
@@ -132,9 +188,18 @@ function renderCatalog() {
   if (!tools) {
     tools = document.createElement("div");
     tools.className = "catalog-tools";
-
     view.appendChild(tools);
   }
+
+  const categories = [
+    ...new Set(
+      songs
+        .map(song => song.category)
+        .filter(Boolean)
+    )
+  ];
+
+  const filters = ["Todos", ...categories, "Personal"];
 
   tools.innerHTML = `
     <p id="syncStatus" class="muted">
@@ -142,13 +207,15 @@ function renderCatalog() {
     </p>
 
     <div class="catalog-filters">
-      ${["Todos", "Christian", "Traditional", "Personal"].map(cat => `
+      ${filters.map(category => `
         <button
-          class="filter-btn ${catalogFilter === cat ? "active-filter" : ""}"
-          data-filter="${cat}">
-          ${cat === "Christian" ? "Cristiana" :
-            cat === "Traditional" ? "General" :
-            cat === "Personal" ? "Mías" : "Todas"}
+          class="filter-btn ${
+            catalogFilter === category ? "active-filter" : ""
+          }"
+          data-filter="${esc(category)}">
+          ${category === "Todos" ? "Todas" :
+            category === "Personal" ? "Mías" :
+            esc(category)}
         </button>
       `).join("")}
     </div>
@@ -164,19 +231,22 @@ function renderCatalog() {
 
   let filtered = songs;
 
-  if (catalogFilter === "Christian") {
-    filtered = songs.filter(s => s.category === "Christian");
-  } else if (catalogFilter === "Traditional") {
-    filtered = songs.filter(s => s.category !== "Christian"
-      && s.sourceType === "catalog");
-  } else if (catalogFilter === "Personal") {
-    filtered = songs.filter(s => s.sourceType === "personal");
+  if (catalogFilter === "Personal") {
+    filtered = songs.filter(
+      song => song.sourceType === "personal"
+    );
+  } else if (catalogFilter !== "Todos") {
+    filtered = songs.filter(
+      song => song.category === catalogFilter
+    );
   }
 
-  list.innerHTML = filtered.map(card).join("") ||
+  list.innerHTML =
+    filtered.map(card).join("") ||
     '<p class="muted">No hay canciones en esta categoría.</p>';
 }
 
+// CHORD TRANSPOSITION
 const notes = [
   "C", "C#", "D", "D#", "E", "F",
   "F#", "G", "G#", "A", "A#", "B"
@@ -186,7 +256,9 @@ function shiftChord(chord, amount) {
   return chord.replace(
     /(^|\/)([A-G])(#|b)?/g,
     (match, prefix, note, accidental) => {
-      let index = notes.indexOf(note + (accidental || ""));
+      let index = notes.indexOf(
+        note + (accidental || "")
+      );
 
       if (index === -1 && accidental === "b") {
         index = (notes.indexOf(note) + 11) % 12;
@@ -194,17 +266,28 @@ function shiftChord(chord, amount) {
 
       if (index === -1) return match;
 
-      return prefix + notes[(index + amount + 120) % 12];
+      return prefix +
+        notes[(index + amount + 120) % 12];
     }
   );
 }
 
+// OPEN SONG
 function openSong(id) {
-  current = songs.find(s => s.id === id);
+  current = songs.find(song => song.id === id);
+
   if (!current) return;
 
   transpose = 0;
+
+  recentIds = [
+    id,
+    ...recentIds.filter(recentId => recentId !== id)
+  ].slice(0, 10);
+
+  saveRecent();
   renderSong();
+  renderHome();
   show("songView");
 }
 
@@ -212,7 +295,8 @@ function renderSong() {
   if (!current) return;
 
   $("songTitle").textContent = current.title;
-  $("songArtist").textContent = current.artist;
+  $("songArtist").textContent = current.artist || "";
+
   $("favoriteBtn").textContent =
     favoriteIds.has(current.id) ? "♥" : "♡";
 
@@ -221,32 +305,40 @@ function renderSong() {
 
   $("modeBtn").textContent = mode;
 
-  $("chordsArea").innerHTML = current.lines.map(line => `
-    <div class="lyric-line">
-      ${line.chord
-        ? `<span class="chord">${esc(
-            shiftChord(line.chord, transpose)
-          )}</span>`
-        : ""}
-      ${esc(line.lyric)}
-    </div>
-  `).join("");
+  $("chordsArea").innerHTML =
+    (current.lines || []).map(line => `
+      <div class="lyric-line">
+        ${line.chord
+          ? `<span class="chord">${esc(
+              shiftChord(line.chord, transpose)
+            )}</span>`
+          : ""}
+        ${esc(line.lyric)}
+      </div>
+    `).join("");
 }
 
+// SONG EDITOR
 function editor(song) {
-  const isPersonal = song?.sourceType === "personal";
+  const isPersonal =
+    song?.sourceType === "personal";
 
   editing = isPersonal ? song.id : null;
 
   $("editorHeading").textContent =
-    song ? (isPersonal ? "Editar canción" : "Personalizar canción")
-         : "Nueva canción";
+    song
+      ? (isPersonal
+          ? "Editar canción"
+          : "Personalizar canción")
+      : "Nueva canción";
 
   $("titleInput").value = song?.title || "";
   $("artistInput").value = song?.artist || "";
 
   $("linesInput").value = (song?.lines || [])
-    .map(line => (line.chord || "") + "|" + line.lyric)
+    .map(line =>
+      (line.chord || "") + "|" + line.lyric
+    )
     .join("\n");
 
   show("editorView");
@@ -265,6 +357,7 @@ function parseLines(text) {
   }).filter(line => line.chord || line.lyric);
 }
 
+// FAVORITES
 function toggleFavorite(id) {
   if (favoriteIds.has(id)) {
     favoriteIds.delete(id);
@@ -273,23 +366,29 @@ function toggleFavorite(id) {
   }
 
   saveFavorites();
-  refreshSongs();
-  renderLists();
+  renderHome();
   renderCatalog();
 
-  if (current?.id === id) renderSong();
+  if (current?.id === id) {
+    renderSong();
+  }
 }
 
-// Automatic catalog synchronization.
+// AUTOMATIC CATALOG SYNC
 async function syncCatalog() {
   const status = $("syncStatus");
 
   if (!navigator.onLine) {
-    if (status) status.textContent = "Sin conexión · Biblioteca guardada";
+    if (status) {
+      status.textContent =
+        "Sin conexión · Biblioteca guardada";
+    }
     return;
   }
 
-  if (status) status.textContent = "Buscando actualizaciones...";
+  if (status) {
+    status.textContent = "Buscando actualizaciones...";
+  }
 
   try {
     const response = await fetch(
@@ -315,7 +414,7 @@ async function syncCatalog() {
     );
 
     refreshSongs();
-    renderLists();
+    renderHome();
     renderCatalog();
 
     const date = new Date().toLocaleTimeString([], {
@@ -323,40 +422,83 @@ async function syncCatalog() {
       minute: "2-digit"
     });
 
-    if (status) {
-      status.textContent = "Biblioteca actualizada · " + date;
+    const newStatus = $("syncStatus");
+
+    if (newStatus) {
+      newStatus.textContent =
+        "Biblioteca actualizada · " + date;
     }
 
     console.log("La Cuerda: catalog synchronized.");
+
   } catch (error) {
     console.log("Catalog sync unavailable:", error);
 
-    if (status) {
-      status.textContent = "Biblioteca guardada · No se pudo actualizar";
+    const newStatus = $("syncStatus");
+
+    if (newStatus) {
+      newStatus.textContent =
+        "Biblioteca guardada · No se pudo actualizar";
     }
   }
 }
 
+// CLICK EVENTS
 document.addEventListener("click", event => {
   const open = event.target.closest("[data-open]");
   const favorite = event.target.closest("[data-fav]");
   const tab = event.target.closest("[data-view]");
   const filter = event.target.closest("[data-filter]");
+  const genre = event.target.closest("[data-genre]");
 
-  if (open) openSong(open.dataset.open);
+  if (open) {
+    openSong(open.dataset.open);
+  }
 
-  if (favorite) toggleFavorite(favorite.dataset.fav);
+  if (favorite) {
+    toggleFavorite(favorite.dataset.fav);
+  }
 
-  if (tab) show(tab.dataset.view);
+  if (tab) {
+    show(tab.dataset.view);
+  }
 
   if (filter) {
     catalogFilter = filter.dataset.filter;
     renderCatalog();
   }
+
+  if (genre) {
+    activeGenre = genre.dataset.genre;
+    $("search").value = "";
+    renderHome();
+
+    document.querySelectorAll(".genre-card").forEach(button => {
+      button.classList.toggle(
+        "genre-active",
+        button.dataset.genre === activeGenre
+      );
+    });
+
+    $("homeSongList").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
 });
 
-$("search").addEventListener("input", renderLists);
+// SEARCH
+$("search").addEventListener("input", () => {
+  activeGenre = "Todos";
 
+  document.querySelectorAll(".genre-card").forEach(button =>
+    button.classList.remove("genre-active")
+  );
+
+  renderHome();
+});
+
+// BUTTONS
 $("addSong").onclick = () => editor();
 
 $("backBtn").onclick = () => show("searchView");
@@ -385,6 +527,7 @@ $("modeBtn").onclick = () => {
 
 $("editCurrent").onclick = () => editor(current);
 
+// SAVE SONG
 $("saveSong").onclick = () => {
   const title = $("titleInput").value.trim();
 
@@ -393,22 +536,22 @@ $("saveSong").onclick = () => {
     return;
   }
 
-  const old = userSongs.find(s => s.id === editing);
+  const old = userSongs.find(
+    song => song.id === editing
+  );
 
   const song = {
     id: editing || "personal-" + Date.now(),
     title,
     artist: $("artistInput").value.trim(),
     category: old?.category || "Personal",
-    favorite: favoriteIds.has(editing),
     source: "Personal",
-    sourceType: "personal",
     lines: parseLines($("linesInput").value)
   };
 
   if (editing) {
-    userSongs = userSongs.map(s =>
-      s.id === editing ? song : s
+    userSongs = userSongs.map(oldSong =>
+      oldSong.id === editing ? song : oldSong
     );
   } else {
     userSongs.unshift(song);
@@ -417,17 +560,22 @@ $("saveSong").onclick = () => {
   saveUsers();
   refreshSongs();
 
-  current = songs.find(s => s.id === song.id);
-  renderLists();
+  current = songs.find(
+    item => item.id === song.id
+  );
+
+  renderHome();
   renderSong();
   show("songView");
 };
 
+// EXPORT BACKUP
 $("exportBtn").onclick = () => {
   const blob = new Blob(
     [JSON.stringify({
       songs: userSongs,
-      favorites: [...favoriteIds]
+      favorites: [...favoriteIds],
+      recent: recentIds
     }, null, 2)],
     { type: "application/json" }
   );
@@ -442,11 +590,10 @@ $("exportBtn").onclick = () => {
   URL.revokeObjectURL(url);
 };
 
-// Start the app.
+// START APP
 loadSavedData();
-renderLists();
+renderHome();
 renderCatalog();
-
 syncCatalog();
 
 setInterval(syncCatalog, SYNC_INTERVAL);
@@ -454,10 +601,14 @@ setInterval(syncCatalog, SYNC_INTERVAL);
 window.addEventListener("online", syncCatalog);
 
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) syncCatalog();
+  if (!document.hidden) {
+    syncCatalog();
+  }
 });
 
 if ("serviceWorker" in navigator &&
     location.protocol.startsWith("http")) {
-  navigator.serviceWorker.register("./sw.js").catch(console.error);
+  navigator.serviceWorker
+    .register("./sw.js")
+    .catch(console.error);
 }
