@@ -1,0 +1,63 @@
+
+{
+  "version": 1,
+  "updatedAt": "2026-12-08",
+  "songs": [
+    {
+      "id": "amazing-grace",
+      "title": "Amazing Grace",
+      "artist": "John Newton",
+      "category": "Christian",
+      "key": "G",
+      "source": "Public domain",
+      "lines": [
+        {"chord": "G", "lyric": "Amazing grace! How sweet the sound"},
+        {"chord": "C", "lyric": "That saved a wretch like me"},
+        {"chord": "G", "lyric": "I once was lost, but now am found"},
+        {"chord": "D", "lyric": "Was blind, but now I see"}
+      ]
+    },
+    {
+      "id": "holy-holy-holy",
+      "title": "Holy, Holy, Holy",
+      "artist": "Reginald Heber",
+      "category": "Christian",
+      "key": "D",
+      "source": "Public domain",
+      "lines": [
+        {"chord": "D", "lyric": "Holy, holy, holy! Lord God Almighty!"},
+        {"chord": "G", "lyric": "Early in the morning our song shall rise to Thee"},
+        {"chord": "D", "lyric": "Holy, holy, holy! Merciful and mighty"},
+        {"chord": "A", "lyric": "God in three Persons, blessed Trinity"}
+      ]
+    },
+    {
+      "id": "saints-marching",
+      "title": "When the Saints Go Marching In",
+      "artist": "Traditional",
+      "category": "Traditional",
+      "key": "C",
+      "source": "Traditional",
+      "lines": [
+        {"chord": "C", "lyric": "Oh, when the saints go marching in"},
+        {"chord": "F", "lyric": "Oh, when the saints go marching in"},
+        {"chord": "C", "lyric": "Oh Lord, I want to be in that number"},
+        {"chord": "G", "lyric": "When the saints go marching in"}
+      ]
+    },
+    {
+      "id": "greensleeves",
+      "title": "Greensleeves",
+      "artist": "Traditional",
+      "category": "Traditional",
+      "key": "Am",
+      "source": "Traditional instrumental",
+      "lines": [
+        {"chord": "Am", "lyric": "Instrumental progression"},
+        {"chord": "G", "lyric": "Continue the melody"},
+        {"chord": "Am", "lyric": "Return to the main theme"},
+        {"chord": "E", "lyric": "Resolve to A minor"}
+      ]
+    }
+  ]
+}
