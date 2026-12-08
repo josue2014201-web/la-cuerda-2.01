@@ -369,12 +369,40 @@ function renderDiscoverResults(results) {
   }).join("");
 }
 
+// BUILD TITLE + ARTIST SEARCH
+function buildDiscoverRequest(query) {
+  const params = new URLSearchParams();
+
+  // Supports: "Song by Artist" and "Song - Artist"
+  const artistMatch = query.match(
+    /^(.+?)\s+(?:by|[-–—])\s+(.+)$/i
+  );
+
+  if (artistMatch) {
+    params.set("track_name", artistMatch[1].trim());
+    params.set("artist_name", artistMatch[2].trim());
+
+    return {
+      url: `${DISCOVER_URL}?${params.toString()}`,
+      status: "Searching by song title and artist..."
+    };
+  }
+
+  params.set("q", query);
+
+  return {
+    url: `${DISCOVER_URL}?${params.toString()}`,
+    status: "Searching songs..."
+  };
+}
+
+// SEARCH SONGS ONLINE
 async function searchDiscover(query) {
   const cleanQuery = query.trim();
 
   if (cleanQuery.length < 2) {
     if (discoverRequest) discoverRequest.abort();
-
+    discoverRequest = null;
     $("discoverResults").innerHTML = "";
     renderDiscoverStatus("Type at least 2 characters to discover songs.");
     return;
@@ -382,37 +410,45 @@ async function searchDiscover(query) {
 
   const cacheKey = cleanQuery.toLowerCase();
 
+  if (discoverRequest) discoverRequest.abort();
+  discoverRequest = null;
+
   if (discoverCache.has(cacheKey)) {
     renderDiscoverResults(discoverCache.get(cacheKey));
-    renderDiscoverStatus("Discover results");
+    renderDiscoverStatus("Discover results · LRCLIB");
     return;
   }
 
-  if (discoverRequest) discoverRequest.abort();
-
   const controller = new AbortController();
   discoverRequest = controller;
+  const request = buildDiscoverRequest(cleanQuery);
 
-  renderDiscoverStatus("Searching outside your library...");
+  renderDiscoverStatus(request.status);
 
   try {
-    const response = await fetch(
-      DISCOVER_URL + "?q=" + encodeURIComponent(cleanQuery),
-      {
-        signal: controller.signal,
-        headers: {
-          "Lrclib-Client": "La Cuerda 2.0"
-        }
+    const response = await fetch(request.url, {
+      signal: controller.signal,
+      headers: {
+        "Lrclib-Client": "La Cuerda 2.0"
       }
-    );
+    });
+
+    if (controller !== discoverRequest) return;
 
     if (response.status === 429) {
-      renderDiscoverStatus("Search limit reached. Please wait before searching again.");
+      const retryAfter = response.headers.get("Retry-After");
+
+      renderDiscoverStatus(
+        retryAfter
+          ? `Search limit reached. Try again in ${retryAfter} seconds.`
+          : "Search limit reached. Please wait before searching again."
+      );
+
       return;
     }
 
     if (!response.ok) {
-      throw new Error("Discover search failed");
+      throw new Error(`Discover search failed (${response.status})`);
     }
 
     const results = await response.json();
@@ -438,7 +474,14 @@ async function searchDiscover(query) {
     if (error.name === "AbortError") return;
 
     console.error("Discover error:", error);
-    renderDiscoverStatus("Discover is temporarily unavailable. Try again later.");
+    renderDiscoverStatus(
+      "Discover is temporarily unavailable. Try again later."
+    );
+
+  } finally {
+    if (controller === discoverRequest) {
+      discoverRequest = null;
+    }
   }
 }
 
