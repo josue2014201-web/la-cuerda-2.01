@@ -1,0 +1,88 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151515">
+  <meta name="description" content="La Cuerda 2.0">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <title>La Cuerda 2.0</title>
+</head>
+<body>
+  <header>
+    <div>
+      <span class="eyebrow">MÚSICA • ACORDES</span>
+      <h1>La Cuerda <em>2.0</em></h1>
+    </div>
+    <button id="addSong" class="round">＋</button>
+  </header>
+
+  <main>
+    <section id="searchView" class="view active">
+      <input id="search" class="search"
+        placeholder="Buscar canción o artista…">
+      <h2>Canciones</h2>
+      <div id="songList"></div>
+    </section>
+
+    <section id="favoritesView" class="view">
+      <h2>Favoritos</h2>
+      <div id="favoriteList"></div>
+    </section>
+
+    <section id="listsView" class="view">
+      <h2>Mis listas</h2>
+      <p>Organiza tus canciones favoritas.</p>
+    </section>
+
+    <section id="catalogView" class="view">
+      <h2>Listados</h2>
+    </section>
+
+    <section id="resourcesView" class="view">
+      <h2>Recursos</h2>
+      <button id="exportBtn">Exportar copia</button>
+    </section>
+
+    <section id="songView" class="view">
+      <button id="backBtn">← Volver</button>
+      <p id="songArtist"></p>
+      <h2 id="songTitle"></h2>
+      <button id="favoriteBtn">♡</button>
+      <div class="toolbar">
+        <button id="downBtn">−</button>
+        <span id="transposeLabel">Tono: 0</span>
+        <button id="upBtn">＋</button>
+        <button id="modeBtn">Guitarra</button>
+      </div>
+      <div id="chordsArea" class="lyrics"></div>
+      <button id="editCurrent">Editar canción</button>
+    </section>
+
+    <section id="editorView" class="view">
+      <button id="cancelEdit">← Cancelar</button>
+      <h2 id="editorHeading">Nueva canción</h2>
+      <label>Título<input id="titleInput"></label>
+      <label>Artista<input id="artistInput"></label>
+      <label>Letra y acordes
+        <textarea id="linesInput" rows="12"
+          placeholder="G|Escribe tu letra aquí"></textarea>
+      </label>
+      <button id="saveSong">Guardar canción</button>
+    </section>
+  </main>
+
+  <nav>
+    <button data-view="searchView">⌕<small>Buscador</small></button>
+    <button data-view="favoritesView">♡<small>Favoritos</small></button>
+    <button data-view="listsView">☷<small>Mis listas</small></button>
+    <button data-view="catalogView">▤<small>Listados</small></button>
+    <button data-view="resourcesView">⚙<small>Recursos</small></button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
