@@ -1,5 +1,5 @@
 
-const CACHE = "lacuerda2-shell-v2";
+const CACHE = "lacuerda2-shell-v3";
 const SONG_CACHE = "lacuerda2-songs-v1";
 
 const FILES = [
@@ -20,15 +20,17 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key =>
-            ![CACHE, SONG_CACHE].includes(key)
-          )
-          .map(key => caches.delete(key))
+    caches.keys()
+      .then(keys =>
+        Promise.all(
+          keys
+            .filter(key =>
+              key !== CACHE && key !== SONG_CACHE
+            )
+            .map(key => caches.delete(key))
+        )
       )
-    ).then(() => self.clients.claim())
+      .then(() => self.clients.claim())
   );
 });
 
@@ -41,7 +43,7 @@ self.addEventListener("fetch", event => {
 
   if (url.origin !== self.location.origin) return;
 
-  // Always try the network first for the song catalog.
+  // Song catalog: network first, saved copy as fallback.
   if (url.pathname.endsWith("/data/songs.json")) {
     event.respondWith(
       fetch(request)
@@ -49,21 +51,27 @@ self.addEventListener("fetch", event => {
           if (response.ok) {
             const copy = response.clone();
 
+            const catalogURL = new URL(
+              "./data/songs.json",
+              self.registration.scope
+            ).href;
+
             caches.open(SONG_CACHE).then(cache =>
-              cache.put("./data/songs.json", copy)
+              cache.put(catalogURL, copy)
             );
           }
 
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match(
-            "./data/songs.json"
-          );
+          const catalogURL = new URL(
+            "./data/songs.json",
+            self.registration.scope
+          ).href;
 
-          if (cached) return cached;
+          const cached = await caches.match(catalogURL);
 
-          return new Response(
+          return cached || new Response(
             JSON.stringify({ version: 1, songs: [] }),
             {
               headers: {
@@ -77,14 +85,26 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Keep the main app available offline.
+  // App files: network first, cache as offline fallback.
   event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
+    fetch(request)
+      .then(response => {
+        if (response.ok) {
+          const copy = response.clone();
 
-      return fetch(request).catch(() =>
-        caches.match("./index.html")
-      );
-    })
+          caches.open(CACHE).then(cache =>
+            cache.put(request, copy)
+          );
+        }
+
+        return response;
+      })
+      .catch(async () => {
+        const cached = await caches.match(request);
+
+        if (cached) return cached;
+
+        return caches.match("./index.html");
+      })
   );
 });
