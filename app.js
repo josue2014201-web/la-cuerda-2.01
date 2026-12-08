@@ -769,6 +769,7 @@ $("exportBtn").onclick = () => {
 };
 
 // START APP
+ensureDiscoverSection();
 loadSavedData();
 renderHome();
 renderCatalog();
