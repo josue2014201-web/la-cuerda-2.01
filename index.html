@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es">
 <head>
@@ -42,36 +43,28 @@
 
       <div class="genre-grid">
         <button class="genre-card" data-genre="Christian">
-          <span>✦</span>
-          <strong>Worship</strong>
+          <span>✦</span><strong>Worship</strong>
         </button>
         <button class="genre-card" data-genre="Bachata">
-          <span>♫</span>
-          <strong>Bachata</strong>
+          <span>♫</span><strong>Bachata</strong>
         </button>
         <button class="genre-card" data-genre="Salsa">
-          <span>♬</span>
-          <strong>Salsa</strong>
+          <span>♬</span><strong>Salsa</strong>
         </button>
         <button class="genre-card" data-genre="Merengue">
-          <span>♪</span>
-          <strong>Merengue</strong>
+          <span>♪</span><strong>Merengue</strong>
         </button>
         <button class="genre-card" data-genre="Pop">
-          <span>◉</span>
-          <strong>Pop</strong>
+          <span>◉</span><strong>Pop</strong>
         </button>
         <button class="genre-card" data-genre="Rock">
-          <span>♫</span>
-          <strong>Rock</strong>
+          <span>♫</span><strong>Rock</strong>
         </button>
         <button class="genre-card" data-genre="Traditional">
-          <span>♩</span>
-          <strong>Clásicos</strong>
+          <span>♩</span><strong>Clásicos</strong>
         </button>
         <button class="genre-card" data-genre="Todos">
-          <span>＋</span>
-          <strong>Todos</strong>
+          <span>＋</span><strong>Todos</strong>
         </button>
       </div>
 
@@ -125,10 +118,42 @@
     <!-- SONG -->
     <section id="songView" class="view">
       <button id="backBtn" class="secondary">← Volver</button>
-      <p id="songArtist" class="song-detail-artist"></p>
-      <h2 id="songTitle"></h2>
-      <button id="favoriteBtn" class="favorite-large">♡</button>
 
+      <div class="song-heading">
+        <p id="songArtist" class="song-detail-artist"></p>
+        <h2 id="songTitle"></h2>
+        <button id="favoriteBtn" class="favorite-large">♡</button>
+      </div>
+
+      <!-- MUSICAL INFORMATION -->
+      <div class="song-info-panel">
+        <div class="song-info-item">
+          <span>TONO</span>
+          <strong id="songKey">—</strong>
+        </div>
+
+        <div class="song-info-item">
+          <span>TEMPO</span>
+          <strong id="songTempo">—</strong>
+        </div>
+
+        <div class="song-info-item">
+          <span>COMPÁS</span>
+          <strong id="songTime">—</strong>
+        </div>
+
+        <div class="song-info-item">
+          <span>GÉNERO</span>
+          <strong id="songGenre">—</strong>
+        </div>
+
+        <div class="song-info-rhythm">
+          <span>RITMO</span>
+          <strong id="songRhythm">Por definir</strong>
+        </div>
+      </div>
+
+      <!-- TRANSPOSITION AND INSTRUMENT -->
       <div class="toolbar">
         <button id="downBtn" aria-label="Bajar tono">−</button>
         <span id="transposeLabel">Tono: 0</span>
@@ -136,7 +161,9 @@
         <button id="modeBtn">Guitarra</button>
       </div>
 
+      <!-- LYRICS AND CHORDS -->
       <div id="chordsArea" class="lyrics"></div>
+
       <button id="editCurrent" class="secondary">Editar canción</button>
     </section>
 
@@ -158,11 +185,42 @@
           placeholder="G|Escribe tu letra aquí"></textarea>
       </label>
 
-      <p class="muted">Escribe un acorde, el símbolo | y después la línea de letra.</p>
+      <p class="muted">
+        Escribe un acorde, el símbolo | y después la línea de letra.
+      </p>
+
+      <!-- MUSICAL DETAILS -->
+      <div class="editor-music-details">
+        <h3>Información musical</h3>
+
+        <label>Tonalidad
+          <input id="keyInput" placeholder="Ej. G, A minor, F#">
+        </label>
+
+        <label>Tempo (BPM)
+          <input id="tempoInput" type="number"
+            min="1" max="300" placeholder="Ej. 76">
+        </label>
+
+        <label>Compás
+          <input id="timeInput" placeholder="Ej. 4/4">
+        </label>
+
+        <label>Género
+          <input id="genreInput" placeholder="Ej. Worship, Bachata">
+        </label>
+
+        <label>Ritmo / Patrón
+          <input id="rhythmInput"
+            placeholder="Ej. Balada suave, bachata tradicional">
+        </label>
+      </div>
+
       <button id="saveSong">Guardar canción</button>
     </section>
   </main>
 
+  <!-- BOTTOM NAVIGATION -->
   <nav>
     <button data-view="searchView" class="selected">
       <span>⌕</span><small>Inicio</small>
