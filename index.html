@@ -1,11 +1,10 @@
-
 <!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#151515">
-  <meta name="description" content="La Cuerda 2.0">
+  <meta name="description" content="La Cuerda 2.0 — Encuentra tus acordes.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="styles.css">
@@ -17,70 +16,169 @@
       <span class="eyebrow">MÚSICA • ACORDES</span>
       <h1>La Cuerda <em>2.0</em></h1>
     </div>
-    <button id="addSong" class="round">＋</button>
+    <button id="addSong" class="round" aria-label="Agregar canción">＋</button>
   </header>
 
   <main>
+    <!-- HOME -->
     <section id="searchView" class="view active">
-      <input id="search" class="search"
-        placeholder="Buscar canción o artista…">
-      <h2>Canciones</h2>
+      <div class="welcome">
+        <p class="eyebrow">TU MÚSICA, TU ESPACIO</p>
+        <h2>¿Qué vamos a tocar hoy?</h2>
+        <p class="muted">Encuentra canciones, acordes y tu próximo sonido.</p>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input id="search" class="search"
+          type="search"
+          placeholder="Buscar canción o artista…"
+          autocomplete="off">
+      </div>
+
+      <div class="section-heading">
+        <h2>Explorar géneros</h2>
+      </div>
+
+      <div class="genre-grid">
+        <button class="genre-card" data-genre="Christian">
+          <span>✦</span>
+          <strong>Worship</strong>
+        </button>
+        <button class="genre-card" data-genre="Bachata">
+          <span>♫</span>
+          <strong>Bachata</strong>
+        </button>
+        <button class="genre-card" data-genre="Salsa">
+          <span>♬</span>
+          <strong>Salsa</strong>
+        </button>
+        <button class="genre-card" data-genre="Merengue">
+          <span>♪</span>
+          <strong>Merengue</strong>
+        </button>
+        <button class="genre-card" data-genre="Pop">
+          <span>◉</span>
+          <strong>Pop</strong>
+        </button>
+        <button class="genre-card" data-genre="Rock">
+          <span>♫</span>
+          <strong>Rock</strong>
+        </button>
+        <button class="genre-card" data-genre="Traditional">
+          <span>♩</span>
+          <strong>Clásicos</strong>
+        </button>
+        <button class="genre-card" data-genre="Todos">
+          <span>＋</span>
+          <strong>Todos</strong>
+        </button>
+      </div>
+
+      <div class="section-heading">
+        <h2 id="resultsHeading">Canciones para explorar</h2>
+        <span class="section-note">TU BIBLIOTECA</span>
+      </div>
+      <div id="homeSongList"></div>
+
+      <div class="section-heading">
+        <h2>Escuchadas recientemente</h2>
+      </div>
+      <div id="recentList"></div>
+
+      <div class="section-heading">
+        <h2>Tu biblioteca</h2>
+      </div>
       <div id="songList"></div>
     </section>
 
+    <!-- FAVORITES -->
     <section id="favoritesView" class="view">
+      <p class="eyebrow">TU COLECCIÓN</p>
       <h2>Favoritos</h2>
+      <p class="muted">Las canciones que quieres tener cerca.</p>
       <div id="favoriteList"></div>
     </section>
 
+    <!-- PLAYLISTS -->
     <section id="listsView" class="view">
+      <p class="eyebrow">ORGANIZA TU MÚSICA</p>
       <h2>Mis listas</h2>
-      <p>Organiza tus canciones favoritas.</p>
+      <p class="muted">Pronto podrás organizar tus canciones en colecciones.</p>
     </section>
 
+    <!-- CATALOG -->
     <section id="catalogView" class="view">
-      <h2>Listados</h2>
+      <p class="eyebrow">DESCUBRE MÚSICA</p>
+      <h2>Biblioteca</h2>
+      <p class="muted">Explora las canciones disponibles en tu catálogo.</p>
     </section>
 
+    <!-- RESOURCES -->
     <section id="resourcesView" class="view">
+      <p class="eyebrow">LA CUERDA 2.0</p>
       <h2>Recursos</h2>
+      <p class="muted">Guarda una copia de tus canciones y favoritos.</p>
       <button id="exportBtn">Exportar copia</button>
     </section>
 
+    <!-- SONG -->
     <section id="songView" class="view">
-      <button id="backBtn">← Volver</button>
-      <p id="songArtist"></p>
+      <button id="backBtn" class="secondary">← Volver</button>
+      <p id="songArtist" class="song-detail-artist"></p>
       <h2 id="songTitle"></h2>
-      <button id="favoriteBtn">♡</button>
+      <button id="favoriteBtn" class="favorite-large">♡</button>
+
       <div class="toolbar">
-        <button id="downBtn">−</button>
+        <button id="downBtn" aria-label="Bajar tono">−</button>
         <span id="transposeLabel">Tono: 0</span>
-        <button id="upBtn">＋</button>
+        <button id="upBtn" aria-label="Subir tono">＋</button>
         <button id="modeBtn">Guitarra</button>
       </div>
+
       <div id="chordsArea" class="lyrics"></div>
-      <button id="editCurrent">Editar canción</button>
+      <button id="editCurrent" class="secondary">Editar canción</button>
     </section>
 
+    <!-- EDITOR -->
     <section id="editorView" class="view">
-      <button id="cancelEdit">← Cancelar</button>
+      <button id="cancelEdit" class="secondary">← Cancelar</button>
       <h2 id="editorHeading">Nueva canción</h2>
-      <label>Título<input id="titleInput"></label>
-      <label>Artista<input id="artistInput"></label>
+
+      <label>Título
+        <input id="titleInput" placeholder="Nombre de la canción">
+      </label>
+
+      <label>Artista
+        <input id="artistInput" placeholder="Nombre del artista">
+      </label>
+
       <label>Letra y acordes
         <textarea id="linesInput" rows="12"
           placeholder="G|Escribe tu letra aquí"></textarea>
       </label>
+
+      <p class="muted">Escribe un acorde, el símbolo | y después la línea de letra.</p>
       <button id="saveSong">Guardar canción</button>
     </section>
   </main>
 
   <nav>
-    <button data-view="searchView">⌕<small>Buscador</small></button>
-    <button data-view="favoritesView">♡<small>Favoritos</small></button>
-    <button data-view="listsView">☷<small>Mis listas</small></button>
-    <button data-view="catalogView">▤<small>Listados</small></button>
-    <button data-view="resourcesView">⚙<small>Recursos</small></button>
+    <button data-view="searchView" class="selected">
+      <span>⌕</span><small>Inicio</small>
+    </button>
+    <button data-view="favoritesView">
+      <span>♡</span><small>Favoritos</small>
+    </button>
+    <button data-view="listsView">
+      <span>☷</span><small>Mis listas</small>
+    </button>
+    <button data-view="catalogView">
+      <span>▤</span><small>Biblioteca</small>
+    </button>
+    <button data-view="resourcesView">
+      <span>⚙</span><small>Recursos</small>
+    </button>
   </nav>
 
   <script src="app.js"></script>
