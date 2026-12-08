@@ -9,18 +9,14 @@ const RECENT_KEY = "lacuerda2.recent.v1";
 const CATALOG_URL = "./data/songs.json";
 const SYNC_INTERVAL = 15 * 60 * 1000;
 const DISCOVER_URL = "https://lrclib.net/api/v2/search";
+const LYRICS_URL = "https://lrclib.net/api/get/";
 
 let catalogSongs = [];
 let userSongs = [];
 let songs = [];
 
-let favoriteIds = new Set(
-  JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]")
-);
-
-let recentIds = JSON.parse(
-  localStorage.getItem(RECENT_KEY) || "[]"
-);
+let favoriteIds = new Set();
+let recentIds = [];
 
 let current = null;
 let transpose = 0;
@@ -32,6 +28,7 @@ let activeGenre = "Todos";
 let discoverTimer = null;
 let discoverRequest = null;
 let discoverCache = new Map();
+let discoveredTracks = new Map();
 
 // STORAGE
 function loadSavedData() {
@@ -44,7 +41,6 @@ function loadSavedData() {
       userSongs = JSON.parse(
         localStorage.getItem("lacuerda2.songs.v1") || "[]"
       );
-
       localStorage.setItem(USER_KEY, JSON.stringify(userSongs));
     }
 
@@ -170,7 +166,6 @@ function renderHome() {
     ].join(" ").toLowerCase();
 
     const matchesSearch = searchable.includes(query);
-
     const matchesGenre =
       activeGenre === "Todos" ||
       song.category === activeGenre;
@@ -321,6 +316,10 @@ function renderDiscoverResults(results) {
     return;
   }
 
+  results.forEach(song => {
+    discoveredTracks.set(String(song.id), song);
+  });
+
   container.innerHTML = results.map(song => {
     const hasLyrics =
       song.hasPlainLyrics || song.hasSyncedLyrics;
@@ -342,6 +341,10 @@ function renderDiscoverResults(results) {
         </div>
 
         <span class="muted">${esc(duration)}</span>
+
+        <button data-discover-id="${esc(song.id)}">
+          Open
+        </button>
       </div>
     `;
   }).join("");
@@ -385,7 +388,7 @@ async function searchDiscover(query) {
     );
 
     if (response.status === 429) {
-      renderDiscoverStatus("Search limit reached. Please wait and try again.");
+      renderDiscoverStatus("Search limit reached. Please wait before searching again.");
       return;
     }
 
@@ -428,6 +431,83 @@ function scheduleDiscover(query) {
   }, 650);
 }
 
+// CONVERT LYRICS INTO SONG LINES
+function lyricsToLines(record) {
+  let lyrics = record.plainLyrics || "";
+
+  if (!lyrics && record.syncedLyrics) {
+    lyrics = record.syncedLyrics
+      .split("\n")
+      .map(line => line.replace(/^\[\d{2}:\d{2}(?:\.\d{1,3})?\]\s*/, ""))
+      .join("\n");
+  }
+
+  return lyrics
+    .split("\n")
+    .map(line => ({
+      chord: "",
+      lyric: line.trim()
+    }))
+    .filter(line => line.lyric);
+}
+
+// OPEN DISCOVERED SONG
+async function openDiscoveredSong(id) {
+  const track = discoveredTracks.get(String(id));
+  if (!track) return;
+
+  renderDiscoverStatus("Loading song information...");
+
+  try {
+    const response = await fetch(
+      LYRICS_URL + encodeURIComponent(id),
+      {
+        headers: {
+          "Lrclib-Client": "La Cuerda 2.0"
+        }
+      }
+    );
+
+    if (response.status === 429) {
+      renderDiscoverStatus("Search limit reached. Please wait before trying again.");
+      return;
+    }
+
+    if (response.status === 404) {
+      throw new Error("Lyrics are not available for this song.");
+    }
+
+    if (!response.ok) {
+      throw new Error("Could not load this song.");
+    }
+
+    const record = await response.json();
+
+    current = {
+      id: "discover-" + record.id,
+      lrclibId: record.id,
+      title: record.trackName || track.trackName,
+      artist: record.artistName || track.artistName,
+      category: "Personal",
+      source: "LRCLIB",
+      sourceType: "discover",
+      key: "",
+      lines: lyricsToLines(record)
+    };
+
+    transpose = 0;
+    renderSong();
+    show("songView");
+
+    renderDiscoverStatus("Song loaded.");
+
+  } catch (error) {
+    console.error("Song loading error:", error);
+    renderDiscoverStatus(error.message || "Could not load this song.");
+    alert(error.message || "Could not load this song.");
+  }
+}
+
 // CHORD TRANSPOSITION
 const notes = [
   "C", "C#", "D", "D#", "E", "F",
@@ -451,7 +531,7 @@ function shiftChord(chord, amount) {
   );
 }
 
-// OPEN SONG
+// OPEN SONG FROM LIBRARY
 function openSong(id) {
   current = songs.find(song => song.id === id);
   if (!current) return;
@@ -469,6 +549,7 @@ function openSong(id) {
   show("songView");
 }
 
+// RENDER SONG
 function renderSong() {
   if (!current) return;
 
@@ -483,17 +564,26 @@ function renderSong() {
 
   $("modeBtn").textContent = mode;
 
+  if ($("editCurrent")) {
+    $("editCurrent").textContent =
+      current.sourceType === "discover"
+        ? "Guardar en Mi biblioteca"
+        : "Editar canción";
+  }
+
   $("chordsArea").innerHTML =
-    (current.lines || []).map(line => `
-      <div class="lyric-line">
-        ${line.chord
-          ? `<span class="chord">${esc(
-              shiftChord(line.chord, transpose)
-            )}</span>`
-          : ""}
-        ${esc(line.lyric)}
-      </div>
-    `).join("");
+    current.lines?.length
+      ? current.lines.map(line => `
+          <div class="lyric-line">
+            ${line.chord
+              ? `<span class="chord">${esc(
+                  shiftChord(line.chord, transpose)
+                )}</span>`
+              : ""}
+            ${esc(line.lyric)}
+          </div>
+        `).join("")
+      : '<p class="muted">No lyrics are available for this song yet. You can still add your own chords and lyrics.</p>';
 }
 
 // EDITOR
@@ -504,7 +594,7 @@ function editor(song) {
 
   $("editorHeading").textContent =
     song
-      ? (isPersonal ? "Editar canción" : "Personalizar canción")
+      ? (isPersonal ? "Editar canción" : "Guardar canción")
       : "Nueva canción";
 
   $("titleInput").value = song?.title || "";
@@ -613,6 +703,7 @@ document.addEventListener("click", event => {
   const tab = event.target.closest("[data-view]");
   const filter = event.target.closest("[data-filter]");
   const genre = event.target.closest("[data-genre]");
+  const discoverOpen = event.target.closest("[data-discover-id]");
 
   if (open) openSong(open.dataset.open);
 
@@ -642,6 +733,10 @@ document.addEventListener("click", event => {
       behavior: "smooth",
       block: "start"
     });
+  }
+
+  if (discoverOpen) {
+    openDiscoveredSong(discoverOpen.dataset.discoverId);
   }
 });
 
