@@ -128,7 +128,178 @@ function card(song) {
 }
 
 // HOME PAGE
-function renderHome() {
+function renderHome() // EXTERNAL SONG DISCOVERY
+function ensureDiscoverSection() {
+  if ($("discoverSection")) return;
+
+  const section = document.createElement("section");
+  section.id = "discoverSection";
+  section.innerHTML = `
+    <div class="section-heading">
+      <h2>Discover</h2>
+    </div>
+
+    <p class="muted" id="discoverStatus">
+      Search for songs from outside your library.
+    </p>
+
+    <div id="discoverResults"></div>
+  `;
+
+  const homeList = $("homeSongList");
+
+  if (homeList && homeList.parentElement) {
+    homeList.parentElement.insertBefore(section, homeList);
+  } else {
+    $("searchView").appendChild(section);
+  }
+}
+
+function renderDiscoverStatus(message) {
+  $("discoverStatus").textContent = message;
+}
+
+function renderDiscoverResults(results) {
+  const container = $("discoverResults");
+
+  if (!results.length) {
+    container.innerHTML =
+      '<p class="muted">No matching songs found.</p>';
+    return;
+  }
+
+  container.innerHTML = results.map(song => {
+    const hasLyrics =
+      song.hasPlainLyrics ||
+      song.hasSyncedLyrics ||
+      song.hasLyricsfile;
+
+    return `
+      <div class="song-card">
+        <div style="flex:1">
+          <div class="song-name">
+            ${esc(song.trackName)}
+          </div>
+
+          <div class="song-artist">
+            ${esc(song.artistName)}
+          </div>
+
+          <div class="muted">
+            ${esc(song.albumName || "Album unknown")}
+          </div>
+
+          <div class="muted">
+            ${hasLyrics
+              ? "Lyrics available in LRCLIB"
+              : "Lyrics not listed"}
+          </div>
+        </div>
+
+        <span class="muted">
+          ${song.duration
+            ? Math.floor(song.duration / 60) + ":" +
+              String(song.duration % 60).padStart(2, "0")
+            : ""}
+        </span>
+      </div>
+    `;
+  }).join("");
+}
+
+async function searchDiscover(query) {
+  const cleanQuery = query.trim();
+
+  if (cleanQuery.length < 2) {
+    if (discoverRequest) discoverRequest.abort();
+
+    $("discoverResults").innerHTML = "";
+    renderDiscoverStatus(
+      "Type at least 2 characters to discover songs."
+    );
+    return;
+  }
+
+  const cacheKey = cleanQuery.toLowerCase();
+
+  if (discoverCache.has(cacheKey)) {
+    renderDiscoverResults(discoverCache.get(cacheKey));
+    renderDiscoverStatus("Discover results");
+    return;
+  }
+
+  if (discoverRequest) {
+    discoverRequest.abort();
+  }
+
+  discoverRequest = new AbortController();
+
+  renderDiscoverStatus("Searching outside your library...");
+
+  try {
+    const url =
+      "https://lrclib.net/api/v2/search?q=" +
+      encodeURIComponent(cleanQuery);
+
+    const response = await fetch(url, {
+      signal: discoverRequest.signal,
+      headers: {
+        "Lrclib-Client": "La Cuerda 2.0"
+      }
+    });
+
+    if (response.status === 429) {
+      renderDiscoverStatus(
+        "Search limit reached. Please wait a little before trying again."
+      );
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error("Discover search failed");
+    }
+
+    const results = await response.json();
+
+    // Ignore results if the user has already typed something else.
+    if (
+      $("search").value.trim().toLowerCase() !== cacheKey
+    ) {
+      return;
+    }
+
+    if (!Array.isArray(results)) {
+      throw new Error("Invalid search results");
+    }
+
+    discoverCache.set(cacheKey, results);
+
+    renderDiscoverResults(results);
+
+    renderDiscoverStatus(
+      results.length
+        ? `${results.length} matches found · LRCLIB`
+        : "No matching songs found."
+    );
+
+  } catch (error) {
+    if (error.name === "AbortError") return;
+
+    console.error("Discover error:", error);
+
+    renderDiscoverStatus(
+      "Discover is temporarily unavailable. Try again later."
+    );
+  }
+}
+
+function scheduleDiscover(query) {
+  clearTimeout(discoverTimer);
+
+  discoverTimer = setTimeout(() => {
+    searchDiscover(query);
+  }, 650);
+}{
   const query = $("search").value.trim().toLowerCase();
 
   let filtered = songs.filter(song => {
