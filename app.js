@@ -625,29 +625,17 @@ function renderSong() {
       : "Por definir"
   );
 
-  setText(
-    "songTime",
-    displayValue(current.timeSignature)
-  );
-
-  setText(
-    "songGenre",
-    displayValue(current.category)
-  );
-
-  setText(
-    "songRhythm",
-    displayValue(current.rhythm)
-  );
+  setText("songTime", displayValue(current.timeSignature));
+  setText("songGenre", displayValue(current.category));
+  setText("songRhythm", displayValue(current.rhythm));
 
   const editButton = $("editCurrent");
 
   if (editButton) {
-    if (current.sourceType === "discover") {
-      editButton.textContent = "＋ Agregar a mi biblioteca";
-    } else {
-      editButton.textContent = "Editar canción";
-    }
+    editButton.textContent =
+      current.sourceType === "discover"
+        ? "＋ Agregar a mi biblioteca"
+        : "Editar canción";
 
     editButton.style.display = "block";
   }
@@ -665,6 +653,136 @@ function renderSong() {
           </div>
         `).join("")
       : '<p class="muted">No lyrics are available for this song yet. You can still add your own chords and lyrics.</p>';
+}
+
+// PARSE LINES
+function parseLines(text) {
+  return text.split("\n").map(line => {
+    const index = line.indexOf("|");
+
+    return index < 0
+      ? { chord: "", lyric: line.trim() }
+      : {
+          chord: line.slice(0, index).trim(),
+          lyric: line.slice(index + 1).trim()
+        };
+  }).filter(line => line.chord || line.lyric);
+}
+
+// CHORD EDITOR
+function createChordEditor() {
+  const input = $("linesInput");
+  if (!input) return null;
+
+  let wrapper = $("chordLineEditor");
+
+  if (wrapper) return wrapper;
+
+  wrapper = document.createElement("div");
+  wrapper.id = "chordLineEditor";
+  wrapper.className = "chord-line-editor";
+
+  input.insertAdjacentElement("afterend", wrapper);
+  input.classList.add("chord-input-hidden");
+
+  wrapper.addEventListener("input", syncChordEditor);
+
+  wrapper.addEventListener("click", event => {
+    if (event.target.closest("[data-add-line]")) {
+      const lines = readChordEditor();
+      lines.push({ chord: "", lyric: "" });
+      renderChordEditor(lines);
+
+      const lyricInputs = wrapper.querySelectorAll(".chord-lyric-input");
+      lyricInputs[lyricInputs.length - 1]?.focus();
+    }
+
+    const removeButton = event.target.closest("[data-remove-line]");
+
+    if (removeButton) {
+      const index = Number(removeButton.dataset.removeLine);
+      const lines = readChordEditor();
+
+      lines.splice(index, 1);
+      renderChordEditor(lines);
+    }
+  });
+
+  return wrapper;
+}
+
+function readChordEditor() {
+  const wrapper = $("chordLineEditor");
+  if (!wrapper) return [];
+
+  return [...wrapper.querySelectorAll(".chord-editor-row")].map(row => ({
+    chord: row.querySelector(".chord-input")?.value.trim() || "",
+    lyric: row.querySelector(".chord-lyric-input")?.value.trim() || ""
+  }));
+}
+
+function syncChordEditor() {
+  const input = $("linesInput");
+  if (!input) return;
+
+  input.value = readChordEditor()
+    .map(line => `${line.chord}|${line.lyric}`)
+    .join("\n");
+}
+
+function renderChordEditor(lines = []) {
+  const wrapper = createChordEditor();
+  if (!wrapper) return;
+
+  wrapper.innerHTML = `
+    <div class="chord-editor-heading">
+      <div>
+        <h3>Lyrics & chords</h3>
+        <p class="muted">Add a chord above the lyric line where it belongs.</p>
+      </div>
+    </div>
+
+    <div class="chord-editor-rows">
+      ${lines.map((line, index) => `
+        <div class="chord-editor-row">
+          <div class="chord-editor-fields">
+            <label>
+              Chord
+              <input
+                class="chord-input"
+                type="text"
+                value="${esc(line.chord)}"
+                placeholder="G, C, Em..."
+                autocomplete="off"
+              >
+            </label>
+
+            <label>
+              Lyric
+              <textarea
+                class="chord-lyric-input"
+                rows="2"
+                placeholder="Write the lyric line..."
+              >${esc(line.lyric)}</textarea>
+            </label>
+          </div>
+
+          <button
+            type="button"
+            class="remove-chord-line"
+            data-remove-line="${index}"
+            aria-label="Remove line"
+          >×</button>
+        </div>
+      `).join("")}
+    </div>
+
+    <button type="button" class="add-chord-line" data-add-line>
+      + Add lyric line
+    </button>
+  `;
+
+  syncChordEditor();
 }
 
 // EDITOR
@@ -689,27 +807,17 @@ function editor(song) {
   setValue("genreInput", song?.category || "");
   setValue("rhythmInput", song?.rhythm || "");
 
+  const lines = song?.lines || [];
+
   setValue(
     "linesInput",
-    (song?.lines || [])
-      .map(line => (line.chord || "") + "|" + line.lyric)
-      .join("\n")
+    lines.map(line =>
+      (line.chord || "") + "|" + (line.lyric || "")
+    ).join("\n")
   );
 
+  renderChordEditor(lines);
   show("editorView");
-}
-
-function parseLines(text) {
-  return text.split("\n").map(line => {
-    const index = line.indexOf("|");
-
-    return index < 0
-      ? { chord: "", lyric: line.trim() }
-      : {
-          chord: line.slice(0, index).trim(),
-          lyric: line.slice(index + 1).trim()
-        };
-  }).filter(line => line.chord || line.lyric);
 }
 
 // FAVORITE ACTION
@@ -897,6 +1005,8 @@ if ($("editCurrent")) {
 // SAVE SONG
 if ($("saveSong")) {
   $("saveSong").onclick = () => {
+    syncChordEditor();
+
     const title = $("titleInput").value.trim();
 
     if (!title) {
