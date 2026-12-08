@@ -670,6 +670,10 @@ $("search").addEventListener("input", () => {
   );
 
   renderHome();
+  scheduleDiscover($("search").value);
+});
+
+  renderHome();
 });
 
 // BUTTONS
