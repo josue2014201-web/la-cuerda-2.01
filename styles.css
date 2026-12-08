@@ -510,3 +510,102 @@ nav button.selected {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* LA CUERDA 2.0 — CHORD EDITOR */
+
+.chord-input-hidden {
+  display: none !important;
+}
+
+.chord-line-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 18px 0;
+}
+
+.chord-editor-heading h3 {
+  margin: 0 0 5px;
+}
+
+.chord-editor-heading p {
+  margin: 0;
+}
+
+.chord-editor-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chord-editor-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  background: rgba(255,255,255,0.035);
+}
+
+.chord-editor-fields {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chord-editor-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #d7d7d7;
+}
+
+.chord-editor-fields input,
+.chord-editor-fields textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 8px;
+  background: #202020;
+  color: white;
+  font: inherit;
+}
+
+.chord-editor-fields .chord-input {
+  max-width: 130px;
+  color: #ffb547;
+  font-weight: 700;
+}
+
+.chord-editor-fields textarea {
+  resize: vertical;
+  min-height: 54px;
+}
+
+.remove-chord-line {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255,80,80,0.12);
+  color: #ff8585;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.add-chord-line {
+  width: 100%;
+  padding: 13px;
+  border: 1px dashed #b77a2b;
+  border-radius: 10px;
+  background: rgba(255,181,71,0.07);
+  color: #ffb547;
+  font-weight: 600;
+  cursor: pointer;
+}
