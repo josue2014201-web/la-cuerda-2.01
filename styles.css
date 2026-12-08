@@ -331,7 +331,10 @@ nav button {
   padding: 5px 8px;
   min-width: 55px;
 }
-
+.genre-card.genre-active {
+  background: #30271e;
+  border-color: var(--accent);
+}
 nav button small {
   font-size: 10px;
 }
