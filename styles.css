@@ -1,3 +1,13 @@
+:root {
+  --bg: #151515;
+  --surface: #202020;
+  --surface-light: #292929;
+  --border: #353535;
+  --text: #f5f2ed;
+  --muted: #999;
+  --accent: #f49a3d;
+  --accent-light: #ffce76;
+}
 
 * {
   box-sizing: border-box;
@@ -5,18 +15,19 @@
 
 body {
   margin: 0;
-  background: #151515;
-  color: #f5f2ed;
+  background: var(--bg);
+  color: var(--text);
   font-family: Arial, sans-serif;
-  padding-bottom: 85px;
+  padding-bottom: 90px;
 }
 
 header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24px 20px;
-  border-bottom: 1px solid #303030;
+  padding: 22px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
 }
 
 h1 {
@@ -25,18 +36,23 @@ h1 {
 }
 
 h1 em {
-  color: #f59a38;
+  color: var(--accent);
   font-style: normal;
 }
 
 h2 {
-  font-size: 22px;
+  font-size: 21px;
+  margin: 12px 0;
+}
+
+p {
+  line-height: 1.5;
 }
 
 .eyebrow {
   font-size: 10px;
   letter-spacing: 2px;
-  color: #aaa;
+  color: var(--muted);
 }
 
 main {
@@ -58,9 +74,16 @@ button {
   border: 0;
   border-radius: 10px;
   padding: 11px 15px;
-  background: #f49a3d;
+  background: var(--accent);
   color: #171717;
   font-weight: bold;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 3px;
 }
 
 .round {
@@ -70,61 +93,178 @@ button {
   font-size: 24px;
 }
 
+.welcome {
+  padding: 18px 0 10px;
+}
+
+.welcome h2 {
+  font-size: 27px;
+  line-height: 1.2;
+  max-width: 330px;
+  margin: 10px 0;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.search-wrap {
+  position: relative;
+  margin: 20px 0 28px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 15px;
+  top: 9px;
+  color: var(--accent);
+  font-size: 25px;
+}
+
 .search,
 input,
 textarea {
   width: 100%;
   padding: 14px;
   border-radius: 12px;
-  border: 1px solid #3a3a3a;
+  border: 1px solid var(--border);
   background: #242424;
   color: white;
   font-size: 16px;
 }
 
 .search {
-  margin-bottom: 20px;
+  padding-left: 48px;
+  margin: 0;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 28px 0 12px;
+}
+
+.section-heading h2 {
+  margin: 0;
+}
+
+.section-note {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.genre-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.genre-card {
+  min-height: 88px;
+  padding: 12px 5px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.genre-card span {
+  color: var(--accent);
+  font-size: 22px;
+}
+
+.genre-card strong {
+  font-size: 11px;
+}
+
+.genre-card:hover,
+.genre-card:focus-visible {
+  background: #30271e;
+  border-color: var(--accent);
 }
 
 .song-card {
-  padding: 16px 4px;
-  border-bottom: 1px solid #303030;
+  padding: 15px 4px;
+  border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
 }
 
 .song-name {
-  color: #ffce36;
+  color: var(--accent-light);
   font-weight: bold;
 }
 
 .song-artist {
-  color: #f49a3d;
+  color: var(--muted);
   font-size: 13px;
   margin-top: 5px;
+}
+
+.song-card button {
+  min-width: 42px;
+  background: var(--surface-light);
+  color: var(--accent);
+  font-size: 19px;
 }
 
 .toolbar {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   margin: 20px 0;
   padding: 12px;
-  background: #252525;
+  background: var(--surface);
   border-radius: 12px;
   flex-wrap: wrap;
+}
+
+.toolbar span {
+  font-size: 13px;
 }
 
 .lyrics {
   line-height: 1.9;
   padding: 12px 4px;
+  min-height: 120px;
 }
 
 .chord {
   display: block;
-  color: #f5a044;
+  color: var(--accent);
   font-weight: bold;
+}
+
+.lyric-line {
+  margin-bottom: 15px;
+}
+
+.song-detail-artist {
+  color: var(--accent);
+  margin-top: 25px;
+}
+
+.favorite-large {
+  background: var(--surface-light);
+  color: var(--accent);
+  font-size: 23px;
+}
+
+.secondary {
+  background: var(--surface-light);
+  color: var(--text);
+  border: 1px solid var(--border);
 }
 
 label {
@@ -139,47 +279,8 @@ label textarea {
   margin-top: 8px;
 }
 
-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: #202020;
-  border-top: 1px solid #383838;
-  display: flex;
-  justify-content: space-around;
-  padding: 10px 2px;
-}
-
-nav button {
-  background: transparent;
-  color: #999;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 20px;
-  gap: 4px;
-}
-
-nav button small {
-  font-size: 10px;
-}
-
-nav button.selected {
-  color: #f5a044;
-}
-
-@media (min-width: 700px) {
-  main {
-    padding: 30px;
-  }
-}
-
-/* Catalog additions */
-
-.muted {
-  color: #999;
-  font-size: 13px;
+textarea {
+  resize: vertical;
 }
 
 .catalog-tools {
@@ -195,16 +296,71 @@ nav button.selected {
 
 .filter-btn {
   white-space: nowrap;
-  background: #292929;
+  background: var(--surface-light);
   color: #aaa;
-  border: 1px solid #383838;
+  border: 1px solid var(--border);
 }
 
 .filter-btn.active-filter {
-  background: #f49a3d;
+  background: var(--accent);
   color: #171717;
 }
 
-.lyric-line {
-  margin-bottom: 15px;
+nav {
+  position: fixed;
+  z-index: 10;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #202020;
+  border-top: 1px solid #383838;
+  display: flex;
+  justify-content: space-around;
+  padding: 9px 2px calc(9px + env(safe-area-inset-bottom));
+}
+
+nav button {
+  background: transparent;
+  color: #999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  gap: 4px;
+  padding: 5px 8px;
+  min-width: 55px;
+}
+
+nav button small {
+  font-size: 10px;
+}
+
+nav button.selected {
+  color: var(--accent);
+}
+
+@media (max-width: 390px) {
+  main {
+    padding: 16px;
+  }
+
+  .genre-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  nav button {
+    min-width: 0;
+    padding: 5px 6px;
+  }
+}
+
+@media (min-width: 700px) {
+  main {
+    padding: 30px;
+  }
+
+  .welcome h2 {
+    font-size: 34px;
+  }
 }
