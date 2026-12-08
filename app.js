@@ -62,7 +62,7 @@ function loadSavedData() {
 
   } catch (error) {
     console.error("Storage loading error:", error);
-    alert("Some saved data could not be loaded. Your browser storage has not been cleared.");
+    alert("Some saved data could not be loaded. Your saved data has not been cleared.");
   }
 
   refreshSongs();
@@ -362,7 +362,7 @@ function renderDiscoverResults(results) {
         <span class="muted">${esc(duration)}</span>
 
         <button data-discover-id="${esc(song.id)}">
-          Open
+          Abrir
         </button>
       </div>
     `;
@@ -507,6 +507,7 @@ async function openDiscoveredSong(id) {
       lrclibId: record.id,
       title: record.trackName || track.trackName,
       artist: record.artistName || track.artistName,
+      album: record.albumName || track.albumName || "",
       category: "",
       source: "LRCLIB",
       sourceType: "discover",
@@ -612,7 +613,6 @@ function renderSong() {
 
   setText("modeBtn", mode);
 
-  // SONG INFORMATION
   setText(
     "songKey",
     displayValue(shiftKey(current.key, transpose))
@@ -640,11 +640,16 @@ function renderSong() {
     displayValue(current.rhythm)
   );
 
-  if ($("editCurrent")) {
-    $("editCurrent").textContent =
-      current.sourceType === "discover"
-        ? "Guardar en Mi biblioteca"
-        : "Editar canción";
+  const editButton = $("editCurrent");
+
+  if (editButton) {
+    if (current.sourceType === "discover") {
+      editButton.textContent = "＋ Agregar a mi biblioteca";
+    } else {
+      editButton.textContent = "Editar canción";
+    }
+
+    editButton.style.display = "block";
   }
 
   $("chordsArea").innerHTML =
@@ -671,7 +676,7 @@ function editor(song) {
   setText(
     "editorHeading",
     song
-      ? (isPersonal ? "Editar canción" : "Guardar canción")
+      ? (isPersonal ? "Editar canción" : "Agregar a mi biblioteca")
       : "Nueva canción"
   );
 
@@ -883,7 +888,10 @@ if ($("modeBtn")) {
 }
 
 if ($("editCurrent")) {
-  $("editCurrent").onclick = () => editor(current);
+  $("editCurrent").onclick = () => {
+    if (!current) return;
+    editor(current);
+  };
 }
 
 // SAVE SONG
@@ -899,8 +907,8 @@ if ($("saveSong")) {
     const tempoText = $("tempoInput")?.value.trim() || "";
     const tempo = tempoText ? Number(tempoText) : null;
 
-    if (tempoText && (!Number.isFinite(tempo) || tempo <= 0)) {
-      alert("Escribe un tempo válido en BPM.");
+    if (tempoText && (!Number.isFinite(tempo) || tempo <= 0 || tempo > 300)) {
+      alert("Escribe un tempo válido entre 1 y 300 BPM.");
       return;
     }
 
@@ -908,16 +916,25 @@ if ($("saveSong")) {
 
     const song = {
       id: editing || "personal-" + Date.now(),
+
       title,
       artist: $("artistInput").value.trim(),
 
       key: $("keyInput")?.value.trim() || "",
       tempo,
       timeSignature: $("timeInput")?.value.trim() || "",
-      category: $("genreInput")?.value.trim() || old?.category || "Personal",
+      category: $("genreInput")?.value.trim() || "Personal",
       rhythm: $("rhythmInput")?.value.trim() || "",
 
-      source: "Personal",
+      source: old?.source || current?.source || "Personal",
+      sourceType: "personal",
+
+      lrclibId: old?.lrclibId || (
+        current?.sourceType === "discover"
+          ? current.lrclibId
+          : null
+      ),
+
       lines: parseLines($("linesInput").value)
     };
 
@@ -934,11 +951,15 @@ if ($("saveSong")) {
 
     current = songs.find(item => item.id === song.id);
 
+    editing = null;
     transpose = 0;
 
     renderHome();
+    renderCatalog();
     renderSong();
     show("songView");
+
+    alert("¡Canción guardada en Mi biblioteca!");
   };
 }
 
