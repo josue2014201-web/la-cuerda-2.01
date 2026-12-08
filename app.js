@@ -26,7 +26,10 @@ let mode = "Guitarra";
 let editing = null;
 let catalogFilter = "Todos";
 let activeGenre = "Todos";
-
+// DISCOVER SEARCH
+let discoverTimer = null;
+let discoverRequest = null;
+let discoverCache = new Map();
 function loadSavedData() {
   const savedUsers = localStorage.getItem(USER_KEY);
 
