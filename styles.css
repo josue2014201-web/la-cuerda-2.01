@@ -1,3 +1,4 @@
+
 :root {
   --bg: #151515;
   --surface: #202020;
@@ -156,6 +157,8 @@ textarea {
   color: var(--muted);
 }
 
+/* GENRES */
+
 .genre-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -186,10 +189,13 @@ textarea {
 }
 
 .genre-card:hover,
-.genre-card:focus-visible {
+.genre-card:focus-visible,
+.genre-card.genre-active {
   background: #30271e;
   border-color: var(--accent);
 }
+
+/* SONG CARDS */
 
 .song-card {
   padding: 15px 4px;
@@ -218,6 +224,84 @@ textarea {
   font-size: 19px;
 }
 
+/* SONG HEADING */
+
+.song-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.song-heading h2 {
+  font-size: 27px;
+  line-height: 1.2;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.song-heading .song-artist {
+  margin-top: 7px;
+}
+
+.song-detail-artist {
+  color: var(--accent);
+  margin-top: 25px;
+}
+
+.favorite-large {
+  flex-shrink: 0;
+  background: var(--surface-light);
+  color: var(--accent);
+  font-size: 23px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+/* SONG INFORMATION */
+
+.song-info-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.song-info-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px;
+  min-width: 0;
+}
+
+.song-info-item span,
+.song-info-item small {
+  display: block;
+}
+
+.song-info-item small {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  margin-bottom: 7px;
+}
+
+.song-info-item strong {
+  display: block;
+  color: var(--accent-light);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.song-info-item.wide {
+  grid-column: 1 / -1;
+}
+
+/* SONG TOOLBAR */
+
 .toolbar {
   display: flex;
   align-items: center;
@@ -234,6 +318,12 @@ textarea {
   font-size: 13px;
 }
 
+.toolbar button {
+  min-width: 40px;
+}
+
+/* LYRICS AND CHORDS */
+
 .lyrics {
   line-height: 1.9;
   padding: 12px 4px;
@@ -244,33 +334,21 @@ textarea {
   display: block;
   color: var(--accent);
   font-weight: bold;
+  font-size: 14px;
 }
 
 .lyric-line {
   margin-bottom: 15px;
+  line-height: 1.8;
 }
 
-.song-detail-artist {
-  color: var(--accent);
-  margin-top: 25px;
-}
-
-.favorite-large {
-  background: var(--surface-light);
-  color: var(--accent);
-  font-size: 23px;
-}
-
-.secondary {
-  background: var(--surface-light);
-  color: var(--text);
-  border: 1px solid var(--border);
-}
+/* EDITOR */
 
 label {
   display: block;
   margin: 15px 0;
   color: #bbb;
+  font-size: 13px;
 }
 
 label input,
@@ -282,6 +360,44 @@ label textarea {
 textarea {
   resize: vertical;
 }
+
+.editor-music-details {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin: 20px 0;
+}
+
+.editor-music-details h3 {
+  font-size: 15px;
+  color: var(--accent-light);
+  margin: 0 0 12px;
+}
+
+.editor-music-details .field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+.editor-music-details label {
+  margin: 10px 0;
+}
+
+.editor-music-details label.full-width {
+  grid-column: 1 / -1;
+}
+
+/* BUTTONS */
+
+.secondary {
+  background: var(--surface-light);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+/* CATALOG */
 
 .catalog-tools {
   margin: 15px 0;
@@ -305,6 +421,18 @@ textarea {
   background: var(--accent);
   color: #171717;
 }
+
+/* DISCOVER */
+
+#discoverSection {
+  margin: 25px 0;
+}
+
+#discoverResults {
+  margin-top: 12px;
+}
+
+/* BOTTOM NAVIGATION */
 
 nav {
   position: fixed;
@@ -331,10 +459,7 @@ nav button {
   padding: 5px 8px;
   min-width: 55px;
 }
-.genre-card.genre-active {
-  background: #30271e;
-  border-color: var(--accent);
-}
+
 nav button small {
   font-size: 10px;
 }
@@ -342,6 +467,8 @@ nav button small {
 nav button.selected {
   color: var(--accent);
 }
+
+/* RESPONSIVE */
 
 @media (max-width: 390px) {
   main {
@@ -356,6 +483,18 @@ nav button.selected {
     min-width: 0;
     padding: 5px 6px;
   }
+
+  .song-heading h2 {
+    font-size: 23px;
+  }
+
+  .song-info-panel {
+    gap: 8px;
+  }
+
+  .song-info-item {
+    padding: 11px;
+  }
 }
 
 @media (min-width: 700px) {
@@ -365,5 +504,9 @@ nav button.selected {
 
   .welcome h2 {
     font-size: 34px;
+  }
+
+  .song-info-panel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
