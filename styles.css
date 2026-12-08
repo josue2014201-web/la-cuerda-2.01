@@ -174,3 +174,37 @@ nav button.selected {
     padding: 30px;
   }
 }
+
+/* Catalog additions */
+
+.muted {
+  color: #999;
+  font-size: 13px;
+}
+
+.catalog-tools {
+  margin: 15px 0;
+}
+
+.catalog-filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 0 15px;
+}
+
+.filter-btn {
+  white-space: nowrap;
+  background: #292929;
+  color: #aaa;
+  border: 1px solid #383838;
+}
+
+.filter-btn.active-filter {
+  background: #f49a3d;
+  color: #171717;
+}
+
+.lyric-line {
+  margin-bottom: 15px;
+}
