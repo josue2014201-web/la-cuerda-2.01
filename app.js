@@ -107,6 +107,24 @@ function esc(value) {
   })[c]);
 }
 
+function setText(id, value) {
+  const element = $(id);
+  if (element) element.textContent = value;
+}
+
+function setValue(id, value) {
+  const element = $(id);
+  if (element) element.value = value ?? "";
+}
+
+function displayValue(value) {
+  return value !== undefined &&
+    value !== null &&
+    String(value).trim() !== ""
+      ? String(value)
+      : "Por definir";
+}
+
 // NAVIGATION
 function show(id) {
   const target = $(id);
@@ -162,7 +180,8 @@ function renderHome() {
       song.title,
       song.artist,
       song.category,
-      song.key
+      song.key,
+      song.rhythm
     ].join(" ").toLowerCase();
 
     const matchesSearch = searchable.includes(query);
@@ -488,10 +507,13 @@ async function openDiscoveredSong(id) {
       lrclibId: record.id,
       title: record.trackName || track.trackName,
       artist: record.artistName || track.artistName,
-      category: "Personal",
+      category: "",
       source: "LRCLIB",
       sourceType: "discover",
       key: "",
+      tempo: null,
+      timeSignature: "",
+      rhythm: "",
       lines: lyricsToLines(record)
     };
 
@@ -514,21 +536,43 @@ const notes = [
   "F#", "G", "G#", "A", "A#", "B"
 ];
 
+function shiftNote(note, amount) {
+  let index = notes.indexOf(note);
+
+  if (index === -1 && note.endsWith("b")) {
+    const natural = note[0];
+    index = (notes.indexOf(natural) + 11) % 12;
+  }
+
+  if (index === -1) return note;
+
+  return notes[(index + amount + 120) % 12];
+}
+
 function shiftChord(chord, amount) {
-  return chord.replace(
+  return String(chord || "").replace(
     /(^|\/)([A-G])(#|b)?/g,
     (match, prefix, note, accidental) => {
-      let index = notes.indexOf(note + (accidental || ""));
-
-      if (index === -1 && accidental === "b") {
-        index = (notes.indexOf(note) + 11) % 12;
-      }
-
-      if (index === -1) return match;
-
-      return prefix + notes[(index + amount + 120) % 12];
+      return prefix + shiftNote(
+        note + (accidental || ""),
+        amount
+      );
     }
   );
+}
+
+function shiftKey(key, amount) {
+  if (!key) return "";
+
+  const match = String(key).match(
+    /^([A-G])([#b]?)(.*)$/
+  );
+
+  if (!match) return key;
+
+  const [, note, accidental, suffix] = match;
+
+  return shiftNote(note + accidental, amount) + suffix;
 }
 
 // OPEN SONG FROM LIBRARY
@@ -553,16 +597,48 @@ function openSong(id) {
 function renderSong() {
   if (!current) return;
 
-  $("songTitle").textContent = current.title;
-  $("songArtist").textContent = current.artist || "";
+  setText("songTitle", current.title);
+  setText("songArtist", current.artist || "");
 
-  $("favoriteBtn").textContent =
-    favoriteIds.has(current.id) ? "♥" : "♡";
+  setText(
+    "favoriteBtn",
+    favoriteIds.has(current.id) ? "♥" : "♡"
+  );
 
-  $("transposeLabel").textContent =
-    "Tono: " + (transpose > 0 ? "+" : "") + transpose;
+  setText(
+    "transposeLabel",
+    "Tono: " + (transpose > 0 ? "+" : "") + transpose
+  );
 
-  $("modeBtn").textContent = mode;
+  setText("modeBtn", mode);
+
+  // SONG INFORMATION
+  setText(
+    "songKey",
+    displayValue(shiftKey(current.key, transpose))
+  );
+
+  setText(
+    "songTempo",
+    current.tempo
+      ? `${current.tempo} BPM`
+      : "Por definir"
+  );
+
+  setText(
+    "songTime",
+    displayValue(current.timeSignature)
+  );
+
+  setText(
+    "songGenre",
+    displayValue(current.category)
+  );
+
+  setText(
+    "songRhythm",
+    displayValue(current.rhythm)
+  );
 
   if ($("editCurrent")) {
     $("editCurrent").textContent =
@@ -592,17 +668,28 @@ function editor(song) {
 
   editing = isPersonal ? song.id : null;
 
-  $("editorHeading").textContent =
+  setText(
+    "editorHeading",
     song
       ? (isPersonal ? "Editar canción" : "Guardar canción")
-      : "Nueva canción";
+      : "Nueva canción"
+  );
 
-  $("titleInput").value = song?.title || "";
-  $("artistInput").value = song?.artist || "";
+  setValue("titleInput", song?.title || "");
+  setValue("artistInput", song?.artist || "");
 
-  $("linesInput").value = (song?.lines || [])
-    .map(line => (line.chord || "") + "|" + line.lyric)
-    .join("\n");
+  setValue("keyInput", song?.key || "");
+  setValue("tempoInput", song?.tempo || "");
+  setValue("timeInput", song?.timeSignature || "");
+  setValue("genreInput", song?.category || "");
+  setValue("rhythmInput", song?.rhythm || "");
+
+  setValue(
+    "linesInput",
+    (song?.lines || [])
+      .map(line => (line.chord || "") + "|" + line.lyric)
+      .join("\n")
+  );
 
   show("editorView");
 }
@@ -612,7 +699,7 @@ function parseLines(text) {
     const index = line.indexOf("|");
 
     return index < 0
-      ? { chord: "", lyric: line }
+      ? { chord: "", lyric: line.trim() }
       : {
           chord: line.slice(0, index).trim(),
           lyric: line.slice(index + 1).trim()
@@ -741,104 +828,142 @@ document.addEventListener("click", event => {
 });
 
 // SEARCH
-$("search").addEventListener("input", () => {
-  activeGenre = "Todos";
+if ($("search")) {
+  $("search").addEventListener("input", () => {
+    activeGenre = "Todos";
 
-  document.querySelectorAll(".genre-card").forEach(button =>
-    button.classList.remove("genre-active")
-  );
+    document.querySelectorAll(".genre-card").forEach(button =>
+      button.classList.remove("genre-active")
+    );
 
-  renderHome();
-  scheduleDiscover($("search").value);
-});
+    renderHome();
+    scheduleDiscover($("search").value);
+  });
+}
 
 // BUTTONS
-$("addSong").onclick = () => editor();
+if ($("addSong")) {
+  $("addSong").onclick = () => editor();
+}
 
-$("backBtn").onclick = () => show("searchView");
+if ($("backBtn")) {
+  $("backBtn").onclick = () => show("searchView");
+}
 
-$("cancelEdit").onclick = () =>
-  show(current ? "songView" : "searchView");
+if ($("cancelEdit")) {
+  $("cancelEdit").onclick = () =>
+    show(current ? "songView" : "searchView");
+}
 
-$("favoriteBtn").onclick = () => {
-  if (current) toggleFavorite(current.id);
-};
+if ($("favoriteBtn")) {
+  $("favoriteBtn").onclick = () => {
+    if (current) toggleFavorite(current.id);
+  };
+}
 
-$("downBtn").onclick = () => {
-  transpose--;
-  renderSong();
-};
+if ($("downBtn")) {
+  $("downBtn").onclick = () => {
+    transpose--;
+    renderSong();
+  };
+}
 
-$("upBtn").onclick = () => {
-  transpose++;
-  renderSong();
-};
+if ($("upBtn")) {
+  $("upBtn").onclick = () => {
+    transpose++;
+    renderSong();
+  };
+}
 
-$("modeBtn").onclick = () => {
-  mode = mode === "Guitarra" ? "Piano" : "Guitarra";
-  renderSong();
-};
+if ($("modeBtn")) {
+  $("modeBtn").onclick = () => {
+    mode = mode === "Guitarra" ? "Piano" : "Guitarra";
+    renderSong();
+  };
+}
 
-$("editCurrent").onclick = () => editor(current);
+if ($("editCurrent")) {
+  $("editCurrent").onclick = () => editor(current);
+}
 
 // SAVE SONG
-$("saveSong").onclick = () => {
-  const title = $("titleInput").value.trim();
+if ($("saveSong")) {
+  $("saveSong").onclick = () => {
+    const title = $("titleInput").value.trim();
 
-  if (!title) {
-    alert("Escribe el título de la canción.");
-    return;
-  }
+    if (!title) {
+      alert("Escribe el título de la canción.");
+      return;
+    }
 
-  const old = userSongs.find(song => song.id === editing);
+    const tempoText = $("tempoInput")?.value.trim() || "";
+    const tempo = tempoText ? Number(tempoText) : null;
 
-  const song = {
-    id: editing || "personal-" + Date.now(),
-    title,
-    artist: $("artistInput").value.trim(),
-    category: old?.category || "Personal",
-    source: "Personal",
-    lines: parseLines($("linesInput").value)
+    if (tempoText && (!Number.isFinite(tempo) || tempo <= 0)) {
+      alert("Escribe un tempo válido en BPM.");
+      return;
+    }
+
+    const old = userSongs.find(song => song.id === editing);
+
+    const song = {
+      id: editing || "personal-" + Date.now(),
+      title,
+      artist: $("artistInput").value.trim(),
+
+      key: $("keyInput")?.value.trim() || "",
+      tempo,
+      timeSignature: $("timeInput")?.value.trim() || "",
+      category: $("genreInput")?.value.trim() || old?.category || "Personal",
+      rhythm: $("rhythmInput")?.value.trim() || "",
+
+      source: "Personal",
+      lines: parseLines($("linesInput").value)
+    };
+
+    if (editing) {
+      userSongs = userSongs.map(oldSong =>
+        oldSong.id === editing ? song : oldSong
+      );
+    } else {
+      userSongs.unshift(song);
+    }
+
+    saveUsers();
+    refreshSongs();
+
+    current = songs.find(item => item.id === song.id);
+
+    transpose = 0;
+
+    renderHome();
+    renderSong();
+    show("songView");
   };
-
-  if (editing) {
-    userSongs = userSongs.map(oldSong =>
-      oldSong.id === editing ? song : oldSong
-    );
-  } else {
-    userSongs.unshift(song);
-  }
-
-  saveUsers();
-  refreshSongs();
-
-  current = songs.find(item => item.id === song.id);
-
-  renderHome();
-  renderSong();
-  show("songView");
-};
+}
 
 // EXPORT BACKUP
-$("exportBtn").onclick = () => {
-  const blob = new Blob(
-    [JSON.stringify({
-      songs: userSongs,
-      favorites: [...favoriteIds],
-      recent: recentIds
-    }, null, 2)],
-    { type: "application/json" }
-  );
+if ($("exportBtn")) {
+  $("exportBtn").onclick = () => {
+    const blob = new Blob(
+      [JSON.stringify({
+        songs: userSongs,
+        favorites: [...favoriteIds],
+        recent: recentIds
+      }, null, 2)],
+      { type: "application/json" }
+    );
 
-  const link = document.createElement("a");
-  const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
 
-  link.href = url;
-  link.download = "la-cuerda-2-backup.json";
-  link.click();
+    link.href = url;
+    link.download = "la-cuerda-2-backup.json";
+    link.click();
 
-  URL.revokeObjectURL(url);
-};
+    URL.revokeObjectURL(url);
+  };
+}
 
 // START
 ensureDiscoverSection();
