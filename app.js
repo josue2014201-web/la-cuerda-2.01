@@ -1,3 +1,4 @@
+
 const $ = id => document.getElementById(id);
 
 const USER_KEY = "lacuerda2.userSongs.v1";
@@ -7,6 +8,7 @@ const RECENT_KEY = "lacuerda2.recent.v1";
 
 const CATALOG_URL = "./data/songs.json";
 const SYNC_INTERVAL = 15 * 60 * 1000;
+const DISCOVER_URL = "https://lrclib.net/api/v2/search";
 
 let catalogSongs = [];
 let userSongs = [];
@@ -26,26 +28,46 @@ let mode = "Guitarra";
 let editing = null;
 let catalogFilter = "Todos";
 let activeGenre = "Todos";
-// DISCOVER SEARCH
+
 let discoverTimer = null;
 let discoverRequest = null;
 let discoverCache = new Map();
-function loadSavedData() {
-  const savedUsers = localStorage.getItem(USER_KEY);
 
-  if (savedUsers) {
-    userSongs = JSON.parse(savedUsers);
-  } else {
-    userSongs = JSON.parse(
-      localStorage.getItem("lacuerda2.songs.v1") || "[]"
+// STORAGE
+function loadSavedData() {
+  try {
+    const savedUsers = localStorage.getItem(USER_KEY);
+
+    if (savedUsers) {
+      userSongs = JSON.parse(savedUsers);
+    } else {
+      userSongs = JSON.parse(
+        localStorage.getItem("lacuerda2.songs.v1") || "[]"
+      );
+
+      localStorage.setItem(USER_KEY, JSON.stringify(userSongs));
+    }
+
+    catalogSongs = JSON.parse(
+      localStorage.getItem(CATALOG_KEY) || "[]"
     );
 
-    localStorage.setItem(USER_KEY, JSON.stringify(userSongs));
-  }
+    favoriteIds = new Set(
+      JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]")
+    );
 
-  catalogSongs = JSON.parse(
-    localStorage.getItem(CATALOG_KEY) || "[]"
-  );
+    recentIds = JSON.parse(
+      localStorage.getItem(RECENT_KEY) || "[]"
+    );
+
+    if (!Array.isArray(userSongs)) userSongs = [];
+    if (!Array.isArray(catalogSongs)) catalogSongs = [];
+    if (!Array.isArray(recentIds)) recentIds = [];
+
+  } catch (error) {
+    console.error("Storage loading error:", error);
+    alert("Some saved data could not be loaded. Your browser storage has not been cleared.");
+  }
 
   refreshSongs();
 }
@@ -75,14 +97,12 @@ function saveFavorites() {
 }
 
 function saveRecent() {
-  localStorage.setItem(
-    RECENT_KEY,
-    JSON.stringify(recentIds)
-  );
+  localStorage.setItem(RECENT_KEY, JSON.stringify(recentIds));
 }
 
+// HELPERS
 function esc(value) {
-  return String(value || "").replace(/[&<>"']/g, c => ({
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
@@ -91,12 +111,20 @@ function esc(value) {
   })[c]);
 }
 
+// NAVIGATION
 function show(id) {
+  const target = $(id);
+
+  if (!target) {
+    console.error("Missing view:", id);
+    return;
+  }
+
   document.querySelectorAll(".view").forEach(view =>
     view.classList.remove("active")
   );
 
-  $(id).classList.add("active");
+  target.classList.add("active");
 
   document.querySelectorAll("nav button").forEach(button =>
     button.classList.toggle(
@@ -105,11 +133,10 @@ function show(id) {
     )
   );
 
-  if (id === "catalogView") {
-    renderCatalog();
-  }
+  if (id === "catalogView") renderCatalog();
 }
 
+// SONG CARDS
 function card(song) {
   return `
     <div class="song-card">
@@ -127,182 +154,14 @@ function card(song) {
   `;
 }
 
-// HOME PAGE
-function renderHome() // EXTERNAL SONG DISCOVERY
-function ensureDiscoverSection() {
-  if ($("discoverSection")) return;
+// HOME
+function renderHome() {
+  const searchInput = $("search");
+  if (!searchInput) return;
 
-  const section = document.createElement("section");
-  section.id = "discoverSection";
-  section.innerHTML = `
-    <div class="section-heading">
-      <h2>Discover</h2>
-    </div>
+  const query = searchInput.value.trim().toLowerCase();
 
-    <p class="muted" id="discoverStatus">
-      Search for songs from outside your library.
-    </p>
-
-    <div id="discoverResults"></div>
-  `;
-
-  const homeList = $("homeSongList");
-
-  if (homeList && homeList.parentElement) {
-    homeList.parentElement.insertBefore(section, homeList);
-  } else {
-    $("searchView").appendChild(section);
-  }
-}
-
-function renderDiscoverStatus(message) {
-  $("discoverStatus").textContent = message;
-}
-
-function renderDiscoverResults(results) {
-  const container = $("discoverResults");
-
-  if (!results.length) {
-    container.innerHTML =
-      '<p class="muted">No matching songs found.</p>';
-    return;
-  }
-
-  container.innerHTML = results.map(song => {
-    const hasLyrics =
-      song.hasPlainLyrics ||
-      song.hasSyncedLyrics ||
-      song.hasLyricsfile;
-
-    return `
-      <div class="song-card">
-        <div style="flex:1">
-          <div class="song-name">
-            ${esc(song.trackName)}
-          </div>
-
-          <div class="song-artist">
-            ${esc(song.artistName)}
-          </div>
-
-          <div class="muted">
-            ${esc(song.albumName || "Album unknown")}
-          </div>
-
-          <div class="muted">
-            ${hasLyrics
-              ? "Lyrics available in LRCLIB"
-              : "Lyrics not listed"}
-          </div>
-        </div>
-
-        <span class="muted">
-          ${song.duration
-            ? Math.floor(song.duration / 60) + ":" +
-              String(song.duration % 60).padStart(2, "0")
-            : ""}
-        </span>
-      </div>
-    `;
-  }).join("");
-}
-
-async function searchDiscover(query) {
-  const cleanQuery = query.trim();
-
-  if (cleanQuery.length < 2) {
-    if (discoverRequest) discoverRequest.abort();
-
-    $("discoverResults").innerHTML = "";
-    renderDiscoverStatus(
-      "Type at least 2 characters to discover songs."
-    );
-    return;
-  }
-
-  const cacheKey = cleanQuery.toLowerCase();
-
-  if (discoverCache.has(cacheKey)) {
-    renderDiscoverResults(discoverCache.get(cacheKey));
-    renderDiscoverStatus("Discover results");
-    return;
-  }
-
-  if (discoverRequest) {
-    discoverRequest.abort();
-  }
-
-  discoverRequest = new AbortController();
-
-  renderDiscoverStatus("Searching outside your library...");
-
-  try {
-    const url =
-      "https://lrclib.net/api/v2/search?q=" +
-      encodeURIComponent(cleanQuery);
-
-    const response = await fetch(url, {
-      signal: discoverRequest.signal,
-      headers: {
-        "Lrclib-Client": "La Cuerda 2.0"
-      }
-    });
-
-    if (response.status === 429) {
-      renderDiscoverStatus(
-        "Search limit reached. Please wait a little before trying again."
-      );
-      return;
-    }
-
-    if (!response.ok) {
-      throw new Error("Discover search failed");
-    }
-
-    const results = await response.json();
-
-    // Ignore results if the user has already typed something else.
-    if (
-      $("search").value.trim().toLowerCase() !== cacheKey
-    ) {
-      return;
-    }
-
-    if (!Array.isArray(results)) {
-      throw new Error("Invalid search results");
-    }
-
-    discoverCache.set(cacheKey, results);
-
-    renderDiscoverResults(results);
-
-    renderDiscoverStatus(
-      results.length
-        ? `${results.length} matches found · LRCLIB`
-        : "No matching songs found."
-    );
-
-  } catch (error) {
-    if (error.name === "AbortError") return;
-
-    console.error("Discover error:", error);
-
-    renderDiscoverStatus(
-      "Discover is temporarily unavailable. Try again later."
-    );
-  }
-}
-
-function scheduleDiscover(query) {
-  clearTimeout(discoverTimer);
-
-  discoverTimer = setTimeout(() => {
-    searchDiscover(query);
-  }, 650);
-}{
-  const query = $("search").value.trim().toLowerCase();
-
-  let filtered = songs.filter(song => {
+  const filtered = songs.filter(song => {
     const searchable = [
       song.title,
       song.artist,
@@ -314,9 +173,7 @@ function scheduleDiscover(query) {
 
     const matchesGenre =
       activeGenre === "Todos" ||
-      song.category === activeGenre ||
-      (activeGenre === "Traditional" &&
-       song.category === "Traditional");
+      song.category === activeGenre;
 
     return matchesSearch && matchesGenre;
   });
@@ -356,6 +213,7 @@ function renderLists() {
 // CATALOG
 function renderCatalog() {
   const view = $("catalogView");
+  if (!view) return;
 
   let tools = view.querySelector(".catalog-tools");
 
@@ -369,7 +227,7 @@ function renderCatalog() {
     ...new Set(
       songs
         .map(song => song.category)
-        .filter(Boolean)
+        .filter(category => category && category !== "Personal")
     )
   ];
 
@@ -406,18 +264,168 @@ function renderCatalog() {
   let filtered = songs;
 
   if (catalogFilter === "Personal") {
-    filtered = songs.filter(
-      song => song.sourceType === "personal"
+    filtered = songs.filter(song =>
+      song.sourceType === "personal"
     );
   } else if (catalogFilter !== "Todos") {
-    filtered = songs.filter(
-      song => song.category === catalogFilter
+    filtered = songs.filter(song =>
+      song.category === catalogFilter
     );
   }
 
   list.innerHTML =
     filtered.map(card).join("") ||
     '<p class="muted">No hay canciones en esta categoría.</p>';
+}
+
+// DISCOVER
+function ensureDiscoverSection() {
+  if ($("discoverSection")) return;
+
+  const section = document.createElement("section");
+  section.id = "discoverSection";
+
+  section.innerHTML = `
+    <div class="section-heading">
+      <h2>Discover</h2>
+    </div>
+
+    <p class="muted" id="discoverStatus">
+      Search for songs outside your library.
+    </p>
+
+    <div id="discoverResults"></div>
+  `;
+
+  const homeList = $("homeSongList");
+
+  if (homeList?.parentElement) {
+    homeList.parentElement.insertBefore(section, homeList);
+  } else {
+    $("searchView").appendChild(section);
+  }
+}
+
+function renderDiscoverStatus(message) {
+  const status = $("discoverStatus");
+  if (status) status.textContent = message;
+}
+
+function renderDiscoverResults(results) {
+  const container = $("discoverResults");
+  if (!container) return;
+
+  if (!results.length) {
+    container.innerHTML =
+      '<p class="muted">No matching songs found.</p>';
+    return;
+  }
+
+  container.innerHTML = results.map(song => {
+    const hasLyrics =
+      song.hasPlainLyrics || song.hasSyncedLyrics;
+
+    const duration = song.duration
+      ? Math.floor(song.duration / 60) + ":" +
+        String(song.duration % 60).padStart(2, "0")
+      : "";
+
+    return `
+      <div class="song-card">
+        <div style="flex:1">
+          <div class="song-name">${esc(song.trackName)}</div>
+          <div class="song-artist">${esc(song.artistName)}</div>
+          <div class="muted">${esc(song.albumName || "Album unknown")}</div>
+          <div class="muted">
+            ${hasLyrics ? "Lyrics available" : "Lyrics not listed"}
+          </div>
+        </div>
+
+        <span class="muted">${esc(duration)}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+async function searchDiscover(query) {
+  const cleanQuery = query.trim();
+
+  if (cleanQuery.length < 2) {
+    if (discoverRequest) discoverRequest.abort();
+
+    $("discoverResults").innerHTML = "";
+    renderDiscoverStatus("Type at least 2 characters to discover songs.");
+    return;
+  }
+
+  const cacheKey = cleanQuery.toLowerCase();
+
+  if (discoverCache.has(cacheKey)) {
+    renderDiscoverResults(discoverCache.get(cacheKey));
+    renderDiscoverStatus("Discover results");
+    return;
+  }
+
+  if (discoverRequest) discoverRequest.abort();
+
+  const controller = new AbortController();
+  discoverRequest = controller;
+
+  renderDiscoverStatus("Searching outside your library...");
+
+  try {
+    const response = await fetch(
+      DISCOVER_URL + "?q=" + encodeURIComponent(cleanQuery),
+      {
+        signal: controller.signal,
+        headers: {
+          "Lrclib-Client": "La Cuerda 2.0"
+        }
+      }
+    );
+
+    if (response.status === 429) {
+      renderDiscoverStatus("Search limit reached. Please wait and try again.");
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error("Discover search failed");
+    }
+
+    const results = await response.json();
+
+    if (controller !== discoverRequest) return;
+
+    if ($("search").value.trim().toLowerCase() !== cacheKey) return;
+
+    if (!Array.isArray(results)) {
+      throw new Error("Invalid search results");
+    }
+
+    discoverCache.set(cacheKey, results);
+    renderDiscoverResults(results);
+
+    renderDiscoverStatus(
+      results.length
+        ? `${results.length} matches found · LRCLIB`
+        : "No matching songs found."
+    );
+
+  } catch (error) {
+    if (error.name === "AbortError") return;
+
+    console.error("Discover error:", error);
+    renderDiscoverStatus("Discover is temporarily unavailable. Try again later.");
+  }
+}
+
+function scheduleDiscover(query) {
+  clearTimeout(discoverTimer);
+
+  discoverTimer = setTimeout(() => {
+    searchDiscover(query);
+  }, 650);
 }
 
 // CHORD TRANSPOSITION
@@ -430,9 +438,7 @@ function shiftChord(chord, amount) {
   return chord.replace(
     /(^|\/)([A-G])(#|b)?/g,
     (match, prefix, note, accidental) => {
-      let index = notes.indexOf(
-        note + (accidental || "")
-      );
+      let index = notes.indexOf(note + (accidental || ""));
 
       if (index === -1 && accidental === "b") {
         index = (notes.indexOf(note) + 11) % 12;
@@ -440,8 +446,7 @@ function shiftChord(chord, amount) {
 
       if (index === -1) return match;
 
-      return prefix +
-        notes[(index + amount + 120) % 12];
+      return prefix + notes[(index + amount + 120) % 12];
     }
   );
 }
@@ -449,7 +454,6 @@ function shiftChord(chord, amount) {
 // OPEN SONG
 function openSong(id) {
   current = songs.find(song => song.id === id);
-
   if (!current) return;
 
   transpose = 0;
@@ -492,27 +496,22 @@ function renderSong() {
     `).join("");
 }
 
-// SONG EDITOR
+// EDITOR
 function editor(song) {
-  const isPersonal =
-    song?.sourceType === "personal";
+  const isPersonal = song?.sourceType === "personal";
 
   editing = isPersonal ? song.id : null;
 
   $("editorHeading").textContent =
     song
-      ? (isPersonal
-          ? "Editar canción"
-          : "Personalizar canción")
+      ? (isPersonal ? "Editar canción" : "Personalizar canción")
       : "Nueva canción";
 
   $("titleInput").value = song?.title || "";
   $("artistInput").value = song?.artist || "";
 
   $("linesInput").value = (song?.lines || [])
-    .map(line =>
-      (line.chord || "") + "|" + line.lyric
-    )
+    .map(line => (line.chord || "") + "|" + line.lyric)
     .join("\n");
 
   show("editorView");
@@ -531,7 +530,7 @@ function parseLines(text) {
   }).filter(line => line.chord || line.lyric);
 }
 
-// FAVORITES
+// FAVORITE ACTION
 function toggleFavorite(id) {
   if (favoriteIds.has(id)) {
     favoriteIds.delete(id);
@@ -543,26 +542,19 @@ function toggleFavorite(id) {
   renderHome();
   renderCatalog();
 
-  if (current?.id === id) {
-    renderSong();
-  }
+  if (current?.id === id) renderSong();
 }
 
-// AUTOMATIC CATALOG SYNC
+// CATALOG SYNC
 async function syncCatalog() {
   const status = $("syncStatus");
 
   if (!navigator.onLine) {
-    if (status) {
-      status.textContent =
-        "Sin conexión · Biblioteca guardada";
-    }
+    if (status) status.textContent = "Sin conexión · Biblioteca guardada";
     return;
   }
 
-  if (status) {
-    status.textContent = "Buscando actualizaciones...";
-  }
+  if (status) status.textContent = "Buscando actualizaciones...";
 
   try {
     const response = await fetch(
@@ -570,9 +562,7 @@ async function syncCatalog() {
       { cache: "no-store" }
     );
 
-    if (!response.ok) {
-      throw new Error("Catalog unavailable");
-    }
+    if (!response.ok) throw new Error("Catalog unavailable");
 
     const data = await response.json();
 
@@ -591,22 +581,21 @@ async function syncCatalog() {
     renderHome();
     renderCatalog();
 
-    const date = new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit"
-    });
-
     const newStatus = $("syncStatus");
 
     if (newStatus) {
       newStatus.textContent =
-        "Biblioteca actualizada · " + date;
+        "Biblioteca actualizada · " +
+        new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
     }
 
     console.log("La Cuerda: catalog synchronized.");
 
   } catch (error) {
-    console.log("Catalog sync unavailable:", error);
+    console.error("Catalog sync unavailable:", error);
 
     const newStatus = $("syncStatus");
 
@@ -625,17 +614,11 @@ document.addEventListener("click", event => {
   const filter = event.target.closest("[data-filter]");
   const genre = event.target.closest("[data-genre]");
 
-  if (open) {
-    openSong(open.dataset.open);
-  }
+  if (open) openSong(open.dataset.open);
 
-  if (favorite) {
-    toggleFavorite(favorite.dataset.fav);
-  }
+  if (favorite) toggleFavorite(favorite.dataset.fav);
 
-  if (tab) {
-    show(tab.dataset.view);
-  }
+  if (tab) show(tab.dataset.view);
 
   if (filter) {
     catalogFilter = filter.dataset.filter;
@@ -645,14 +628,15 @@ document.addEventListener("click", event => {
   if (genre) {
     activeGenre = genre.dataset.genre;
     $("search").value = "";
-    renderHome();
 
-    document.querySelectorAll(".genre-card").forEach(button => {
+    document.querySelectorAll(".genre-card").forEach(button =>
       button.classList.toggle(
         "genre-active",
         button.dataset.genre === activeGenre
-      );
-    });
+      )
+    );
+
+    renderHome();
 
     $("homeSongList").scrollIntoView({
       behavior: "smooth",
@@ -671,9 +655,6 @@ $("search").addEventListener("input", () => {
 
   renderHome();
   scheduleDiscover($("search").value);
-});
-
-  renderHome();
 });
 
 // BUTTONS
@@ -714,9 +695,7 @@ $("saveSong").onclick = () => {
     return;
   }
 
-  const old = userSongs.find(
-    song => song.id === editing
-  );
+  const old = userSongs.find(song => song.id === editing);
 
   const song = {
     id: editing || "personal-" + Date.now(),
@@ -738,9 +717,7 @@ $("saveSong").onclick = () => {
   saveUsers();
   refreshSongs();
 
-  current = songs.find(
-    item => item.id === song.id
-  );
+  current = songs.find(item => item.id === song.id);
 
   renderHome();
   renderSong();
@@ -768,7 +745,7 @@ $("exportBtn").onclick = () => {
   URL.revokeObjectURL(url);
 };
 
-// START APP
+// START
 ensureDiscoverSection();
 loadSavedData();
 renderHome();
@@ -780,9 +757,7 @@ setInterval(syncCatalog, SYNC_INTERVAL);
 window.addEventListener("online", syncCatalog);
 
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) {
-    syncCatalog();
-  }
+  if (!document.hidden) syncCatalog();
 });
 
 if ("serviceWorker" in navigator &&
