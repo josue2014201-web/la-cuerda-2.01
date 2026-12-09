@@ -6,18 +6,28 @@
   const SECTION_ID = "laCuerdaResults";
   const MODAL_ID = "laCuerdaModal";
 
-  const versions = [
+  // Initial test catalog. We will add more songs after testing.
+  const songs = [
     {
-      title: "Digno — Versión en E",
-      detail: "Marcos Brunet · Acordes",
-      url: "https://acordes.lacuerda.net/marcos_brunet/digno.shtml"
-    },
-    {
-      title: "Digno — Versión para piano en A",
-      detail: "Marcos Brunet · Piano",
-      url: "https://acordes.lacuerda.net/marcos_brunet/digno-2.shtml"
+      match: ["digno", "marcos brunet"],
+      title: "Digno",
+      artist: "Marcos Brunet",
+      versions: [
+        {
+          title: "Digno — Versión en E",
+          detail: "Acordes · Marcos Brunet",
+          url: "https://acordes.lacuerda.net/marcos_brunet/digno.shtml"
+        },
+        {
+          title: "Digno — Versión para piano en A",
+          detail: "Piano · Marcos Brunet",
+          url: "https://acordes.lacuerda.net/marcos_brunet/digno-2.shtml"
+        }
+      ]
     }
   ];
+
+  let activeUrl = "";
 
   const styles = `
     #${SECTION_ID} {
@@ -27,7 +37,7 @@
     .lc-heading {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       margin-bottom: 12px;
     }
 
@@ -37,10 +47,10 @@
     }
 
     .lc-label {
-      color: var(--accent);
+      color: var(--muted, #999);
       font-size: 10px;
       letter-spacing: 1.5px;
-      margin-bottom: 8px;
+      margin: 0 0 10px;
     }
 
     .lc-card {
@@ -50,8 +60,8 @@
       gap: 12px;
       padding: 14px;
       margin-bottom: 9px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: var(--surface, #222);
+      border: 1px solid var(--border, #383838);
       border-radius: 13px;
     }
 
@@ -61,7 +71,7 @@
     }
 
     .lc-card small {
-      color: var(--muted);
+      color: var(--muted, #999);
     }
 
     .lc-card button {
@@ -69,7 +79,7 @@
     }
 
     .lc-note {
-      color: var(--muted);
+      color: var(--muted, #999);
       font-size: 12px;
       line-height: 1.5;
     }
@@ -77,10 +87,10 @@
     #${MODAL_ID} {
       position: fixed;
       inset: 0;
-      z-index: 9999;
+      z-index: 10000;
       display: none;
       flex-direction: column;
-      background: var(--bg);
+      background: var(--bg, #151515);
     }
 
     #${MODAL_ID}.active {
@@ -93,12 +103,12 @@
       justify-content: space-between;
       gap: 12px;
       padding: 12px 16px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      background: var(--surface, #222);
+      border-bottom: 1px solid var(--border, #383838);
     }
 
     .lc-modal-header strong {
-      color: var(--accent-light);
+      color: var(--accent-light, #d5b77a);
     }
 
     .lc-modal-actions {
@@ -119,10 +129,10 @@
     }
 
     .lc-fallback {
-      padding: 9px 14px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      color: var(--muted);
+      padding: 10px 14px;
+      background: var(--surface, #222);
+      border-top: 1px solid var(--border, #383838);
+      color: var(--muted, #999);
       font-size: 12px;
       text-align: center;
     }
@@ -139,6 +149,10 @@
     }
   `;
 
+  function getLanguage() {
+    return localStorage.getItem("zimora.language.v1") || "es";
+  }
+
   function addStyles() {
     if (document.getElementById("lc-integration-styles")) return;
 
@@ -148,12 +162,13 @@
     document.head.appendChild(style);
   }
 
-  function createSection() {
+  function createResultsSection() {
     if (document.getElementById(SECTION_ID)) return;
 
     const section = document.createElement("section");
     section.id = SECTION_ID;
     section.hidden = true;
+    section.setAttribute("aria-live", "polite");
 
     const search = document.getElementById(SEARCH_ID);
     const searchWrap = search?.closest(".search-wrap");
@@ -165,7 +180,7 @@
     }
   }
 
-  function createModal() {
+  function createViewer() {
     if (document.getElementById(MODAL_ID)) return;
 
     const modal = document.createElement("div");
@@ -174,58 +189,70 @@
     modal.setAttribute("aria-modal", "true");
     modal.setAttribute("aria-label", "LaCuerda");
 
-    modal.innerHTML = `
-      <div class="lc-modal-header">
-        <strong>LaCuerda · ZIMORA</strong>
-        <div class="lc-modal-actions">
-          <button type="button" data-lc-external>
-            ↗
-          </button>
-          <button type="button" data-lc-close>
-            ✕
-          </button>
-        </div>
-      </div>
+    const header = document.createElement("div");
+    header.className = "lc-modal-header";
 
-      <iframe
-        class="lc-frame"
-        title="LaCuerda song chords"
-        loading="lazy"
-        referrerpolicy="strict-origin-when-cross-origin"
-      ></iframe>
+    const heading = document.createElement("strong");
+    heading.textContent = "LaCuerda · ZIMORA";
 
-      <div class="lc-fallback">
-        If the page doesn't load here, use the ↗ button to open
-        the original LaCuerda page.
-      </div>
-    `;
+    const actions = document.createElement("div");
+    actions.className = "lc-modal-actions";
 
+    const externalButton = document.createElement("button");
+    externalButton.type = "button";
+    externalButton.textContent = "↗";
+    externalButton.setAttribute("aria-label", "Open LaCuerda in a new tab");
+
+    const closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.textContent = "✕";
+    closeButton.setAttribute("aria-label", "Close LaCuerda");
+
+    actions.append(externalButton, closeButton);
+    header.append(heading, actions);
+
+    const frame = document.createElement("iframe");
+    frame.className = "lc-frame";
+    frame.title = "LaCuerda song chords";
+    frame.loading = "lazy";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+
+    const note = document.createElement("div");
+    note.className = "lc-fallback";
+    note.textContent =
+      getLanguage() === "es"
+        ? "Si la página no carga aquí, usa ↗ para abrir LaCuerda."
+        : "If the page doesn't load here, use ↗ to open LaCuerda.";
+
+    modal.append(header, frame, note);
     document.body.appendChild(modal);
 
-    modal.querySelector("[data-lc-close]")
-      .addEventListener("click", closeViewer);
+    closeButton.addEventListener("click", closeViewer);
 
-    modal.querySelector("[data-lc-external]")
-      .addEventListener("click", () => {
-        if (activeUrl) {
-          window.open(activeUrl, "_blank", "noopener");
-        }
-      });
+    externalButton.addEventListener("click", () => {
+      if (activeUrl) {
+        window.open(activeUrl, "_blank", "noopener,noreferrer");
+      }
+    });
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeViewer();
+    });
 
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") closeViewer();
     });
   }
 
-  let activeUrl = "";
-
   function openViewer(url) {
+    const modal = document.getElementById(MODAL_ID);
+    if (!modal) return;
+
     activeUrl = url;
 
-    const modal = document.getElementById(MODAL_ID);
     const frame = modal.querySelector("iframe");
-
     frame.src = url;
+
     modal.classList.add("active");
     document.body.style.overflow = "hidden";
   }
@@ -236,88 +263,99 @@
 
     modal.classList.remove("active");
     modal.querySelector("iframe").src = "about:blank";
+
     document.body.style.overflow = "";
     activeUrl = "";
   }
 
-  function getLanguage() {
-    return localStorage.getItem("zimora.language.v1") || "es";
+  function normalize(value) {
+    return value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+  }
+
+  function findSong(query) {
+    const normalizedQuery = normalize(query);
+
+    if (!normalizedQuery) return null;
+
+    return songs.find(song =>
+      song.match.some(term =>
+        normalizedQuery.includes(normalize(term))
+      )
+    ) || null;
   }
 
   function renderResults(query) {
     const section = document.getElementById(SECTION_ID);
     if (!section) return;
 
-    const normalized = query
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase();
+    const song = findSong(query);
 
-    const matchesDigno =
-      normalized.includes("digno") ||
-      normalized.includes("marcos brunet");
-
-    if (!query.trim()) {
+    if (!song) {
       section.hidden = true;
-      section.innerHTML = "";
+      section.replaceChildren();
       return;
     }
 
     section.hidden = false;
 
-    if (!matchesDigno) {
-      section.innerHTML = `
-        <div class="lc-heading">
-          <span>♫</span>
-          <h2>LaCuerda</h2>
-        </div>
-        <p class="lc-note">
-          ${getLanguage() === "es"
-            ? "Estamos probando la búsqueda integrada con Digno primero. Añadiremos más canciones después de validar el visor."
-            : "We're testing integrated search with Digno first. More songs will be added after we validate the viewer."}
-        </p>
-      `;
-      return;
-    }
+    const isSpanish = getLanguage() === "es";
 
-    section.innerHTML = `
-      <div class="lc-heading">
-        <span>♫</span>
-        <h2>
-          ${getLanguage() === "es"
-            ? "También en LaCuerda"
-            : "Also on LaCuerda"}
-        </h2>
-      </div>
+    const heading = document.createElement("div");
+    heading.className = "lc-heading";
 
-      <div class="lc-label">LACUERDA · EXTERNAL ARRANGEMENTS</div>
+    const symbol = document.createElement("span");
+    symbol.textContent = "♫";
 
-      ${versions.map((version, index) => `
-        <article class="lc-card">
-          <div>
-            <strong>${version.title}</strong>
-            <small>${version.detail}</small>
-          </div>
-          <button type="button" data-lc-version="${index}">
-            ${getLanguage() === "es" ? "Ver acordes" : "View chords"}
-          </button>
-        </article>
-      `).join("")}
+    const title = document.createElement("h2");
+    title.textContent = isSpanish
+      ? "También en LaCuerda"
+      : "Also on LaCuerda";
 
-      <p class="lc-note">
-        ${getLanguage() === "es"
-          ? "Los arreglos se muestran desde LaCuerda; ZIMORA no copia sus transcripciones."
-          : "Arrangements are displayed from LaCuerda; ZIMORA does not copy its transcriptions."}
-      </p>
-    `;
+    heading.append(symbol, title);
 
-    section.querySelectorAll("[data-lc-version]")
-      .forEach(button => {
-        button.addEventListener("click", () => {
-          const version = versions[Number(button.dataset.lcVersion)];
-          if (version) openViewer(version.url);
-        });
+    const label = document.createElement("p");
+    label.className = "lc-label";
+    label.textContent = "LACUERDA · EXTERNAL ARRANGEMENTS";
+
+    const cards = document.createDocumentFragment();
+
+    song.versions.forEach((version, index) => {
+      const card = document.createElement("article");
+      card.className = "lc-card";
+
+      const details = document.createElement("div");
+
+      const versionTitle = document.createElement("strong");
+      versionTitle.textContent = version.title;
+
+      const versionDetail = document.createElement("small");
+      versionDetail.textContent = version.detail;
+
+      details.append(versionTitle, versionDetail);
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = isSpanish ? "Ver acordes" : "View chords";
+
+      button.addEventListener("click", () => {
+        openViewer(song.versions[index].url);
       });
+
+      card.append(details, button);
+      cards.appendChild(card);
+    });
+
+    const note = document.createElement("p");
+    note.className = "lc-note";
+    note.textContent = isSpanish
+      ? "Los arreglos se muestran directamente desde LaCuerda. ZIMORA no copia sus transcripciones."
+      : "Arrangements are displayed directly from LaCuerda. ZIMORA does not copy its transcriptions.";
+
+    section.replaceChildren(heading, label, cards, note);
   }
 
   function start() {
@@ -329,8 +367,8 @@
     }
 
     addStyles();
-    createSection();
-    createModal();
+    createResultsSection();
+    createViewer();
 
     search.addEventListener("input", () => {
       renderResults(search.value);
