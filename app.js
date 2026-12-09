@@ -184,7 +184,12 @@ function renderHome() {
       song.rhythm
     ].join(" ").toLowerCase();
 
-    const matchesSearch = searchable.includes(query);
+    const artistMatch = query.match(/^(.+?)\s+by\s+(.+)$/i);
+    const matchesTitleAndArtist = artistMatch &&
+      String(song.title || "").toLowerCase().includes(artistMatch[1].trim()) &&
+      String(song.artist || "").toLowerCase().includes(artistMatch[2].trim());
+
+    const matchesSearch = !query || searchable.includes(query) || matchesTitleAndArtist;
     const matchesGenre =
       activeGenre === "Todos" ||
       song.category === activeGenre;
@@ -214,6 +219,7 @@ function renderHome() {
     '<p class="muted">Tu biblioteca está esperando canciones.</p>';
 
   renderLists();
+  return filtered.length;
 }
 
 // FAVORITES
@@ -369,14 +375,9 @@ function renderDiscoverResults(results) {
   }).join("");
 }
 
-// BUILD TITLE + ARTIST SEARCH
 function buildDiscoverRequest(query) {
   const params = new URLSearchParams();
-
-  // Supports: "Song by Artist" and "Song - Artist"
-  const artistMatch = query.match(
-    /^(.+?)\s+(?:by|[-–—])\s+(.+)$/i
-  );
+  const artistMatch = query.match(/^(.+?)\s+by\s+(.+)$/i);
 
   if (artistMatch) {
     params.set("track_name", artistMatch[1].trim());
@@ -396,7 +397,6 @@ function buildDiscoverRequest(query) {
   };
 }
 
-// SEARCH SONGS ONLINE
 async function searchDiscover(query) {
   const cleanQuery = query.trim();
 
@@ -437,13 +437,11 @@ async function searchDiscover(query) {
 
     if (response.status === 429) {
       const retryAfter = response.headers.get("Retry-After");
-
       renderDiscoverStatus(
         retryAfter
           ? `Search limit reached. Try again in ${retryAfter} seconds.`
           : "Search limit reached. Please wait before searching again."
       );
-
       return;
     }
 
@@ -477,7 +475,6 @@ async function searchDiscover(query) {
     renderDiscoverStatus(
       "Discover is temporarily unavailable. Try again later."
     );
-
   } finally {
     if (controller === discoverRequest) {
       discoverRequest = null;
@@ -485,8 +482,30 @@ async function searchDiscover(query) {
   }
 }
 
+function hideDiscoverSection(message = "") {
+  clearTimeout(discoverTimer);
+  discoverTimer = null;
+
+  if (discoverRequest) discoverRequest.abort();
+  discoverRequest = null;
+
+  const section = $("discoverSection");
+  const results = $("discoverResults");
+
+  if (results) results.innerHTML = "";
+  if (message) renderDiscoverStatus(message);
+  if (section) section.hidden = true;
+}
+
+function showDiscoverSection() {
+  const section = $("discoverSection");
+  if (section) section.hidden = false;
+}
+
 function scheduleDiscover(query) {
   clearTimeout(discoverTimer);
+  showDiscoverSection();
+  renderDiscoverStatus("No matches in ZIMORA. Searching external lyrics...");
 
   discoverTimer = setTimeout(() => {
     searchDiscover(query);
@@ -992,8 +1011,27 @@ if ($("search")) {
       button.classList.remove("genre-active")
     );
 
-    renderHome();
-    scheduleDiscover($("search").value);
+    const query = $("search").value.trim();
+    const localMatches = renderHome();
+
+    if (!query) {
+      hideDiscoverSection("Search for a song in ZIMORA first.");
+      return;
+    }
+
+    if (localMatches > 0) {
+      hideDiscoverSection(
+        `${localMatches} ${localMatches === 1 ? "song" : "songs"} found in ZIMORA.`
+      );
+      return;
+    }
+
+    if (query.length < 2) {
+      hideDiscoverSection("Type at least 2 characters to search external lyrics.");
+      return;
+    }
+
+    scheduleDiscover(query);
   });
 }
 
@@ -1141,6 +1179,7 @@ if ($("exportBtn")) {
 
 // START
 ensureDiscoverSection();
+hideDiscoverSection("Search for a song in ZIMORA first.");
 loadSavedData();
 renderHome();
 renderCatalog();
