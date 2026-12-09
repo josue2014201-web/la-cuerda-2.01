@@ -5,119 +5,138 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#151515">
-  <meta name="description" content="La Cuerda 2.0 — Encuentra tus acordes.">
+  <meta name="description" content="ZIMORA — Música de adoración en español e inglés.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="styles.css">
-  <title>La Cuerda 2.0</title>
+  <title>ZIMORA</title>
 </head>
 <body>
   <header>
     <div>
-      <span class="eyebrow">MÚSICA • ACORDES</span>
-      <h1>La Cuerda <em>2.0</em></h1>
+      <span class="eyebrow" data-i18n="tagline">MÚSICA • ADORACIÓN</span>
+      <h1>ZIMORA</h1>
     </div>
-    <button id="addSong" class="round" aria-label="Agregar canción">＋</button>
+
+    <div class="header-actions">
+      <label class="language-label" for="languageSelect" data-i18n="language">Idioma</label>
+      <select id="languageSelect" aria-label="Select language">
+        <option value="es">ES</option>
+        <option value="en">EN</option>
+      </select>
+      <button id="addSong" class="round" aria-label="Agregar canción">＋</button>
+    </div>
   </header>
 
   <main>
     <!-- HOME -->
     <section id="searchView" class="view active">
       <div class="welcome">
-        <p class="eyebrow">TU MÚSICA, TU ESPACIO</p>
-        <h2>¿Qué vamos a tocar hoy?</h2>
-        <p class="muted">Encuentra canciones, acordes y tu próximo sonido.</p>
+        <p class="eyebrow" data-i18n="welcomeEyebrow">UN ESPACIO PARA ADORAR</p>
+        <h2 data-i18n="welcomeTitle">¿Qué vamos a tocar hoy?</h2>
+        <p class="muted" data-i18n="welcomeDescription">
+          Encuentra canciones, acordes y música para tu próximo tiempo de adoración.
+        </p>
       </div>
 
       <div class="search-wrap">
         <span class="search-icon">⌕</span>
         <input id="search" class="search"
           type="search"
+          data-i18n-placeholder="searchPlaceholder"
           placeholder="Buscar canción o artista…"
           autocomplete="off">
       </div>
 
       <div class="section-heading">
-        <h2>Explorar géneros</h2>
+        <h2 data-i18n="exploreCategories">Explorar categorías</h2>
       </div>
 
       <div class="genre-grid">
         <button class="genre-card" data-genre="Christian">
-          <span>✦</span><strong>Worship</strong>
+          <span>✦</span><strong data-i18n="worship">Adoración</strong>
         </button>
-        <button class="genre-card" data-genre="Bachata">
-          <span>♫</span><strong>Bachata</strong>
-        </button>
-        <button class="genre-card" data-genre="Salsa">
-          <span>♬</span><strong>Salsa</strong>
-        </button>
-        <button class="genre-card" data-genre="Merengue">
-          <span>♪</span><strong>Merengue</strong>
-        </button>
-        <button class="genre-card" data-genre="Pop">
-          <span>◉</span><strong>Pop</strong>
-        </button>
-        <button class="genre-card" data-genre="Rock">
-          <span>♫</span><strong>Rock</strong>
+        <button class="genre-card" data-genre="Christian">
+          <span>♫</span><strong data-i18n="praise">Alabanza</strong>
         </button>
         <button class="genre-card" data-genre="Traditional">
-          <span>♩</span><strong>Clásicos</strong>
+          <span>♩</span><strong data-i18n="hymns">Himnos</strong>
+        </button>
+        <button class="genre-card" data-genre="Gospel">
+          <span>♬</span><strong>Gospel</strong>
+        </button>
+        <button class="genre-card" data-genre="Spanish Worship">
+          <span>🇪🇸</span><strong data-i18n="spanishWorship">Worship en español</strong>
+        </button>
+        <button class="genre-card" data-genre="English Worship">
+          <span>🇺🇸</span><strong data-i18n="englishWorship">Worship en inglés</strong>
+        </button>
+        <button class="genre-card" data-genre="Christian">
+          <span>♪</span><strong data-i18n="contemporaryWorship">Contemporáneo</strong>
         </button>
         <button class="genre-card" data-genre="Todos">
-          <span>＋</span><strong>Todos</strong>
+          <span>＋</span><strong data-i18n="allSongs">Todas</strong>
         </button>
       </div>
 
       <div class="section-heading">
-        <h2 id="resultsHeading">Canciones para explorar</h2>
-        <span class="section-note">TU BIBLIOTECA</span>
+        <h2 id="resultsHeading" data-i18n="exploreSongs">Canciones para explorar</h2>
+        <span class="section-note" data-i18n="yourLibrary">TU BIBLIOTECA</span>
       </div>
       <div id="homeSongList"></div>
 
       <div class="section-heading">
-        <h2>Escuchadas recientemente</h2>
+        <h2 data-i18n="recentlyPlayed">Escuchadas recientemente</h2>
       </div>
       <div id="recentList"></div>
 
       <div class="section-heading">
-        <h2>Tu biblioteca</h2>
+        <h2 data-i18n="yourLibrary">Tu biblioteca</h2>
       </div>
       <div id="songList"></div>
     </section>
 
     <!-- FAVORITES -->
     <section id="favoritesView" class="view">
-      <p class="eyebrow">TU COLECCIÓN</p>
-      <h2>Favoritos</h2>
-      <p class="muted">Las canciones que quieres tener cerca.</p>
+      <p class="eyebrow" data-i18n="yourCollection">TU COLECCIÓN</p>
+      <h2 data-i18n="favorites">Favoritos</h2>
+      <p class="muted" data-i18n="favoritesDescription">
+        Las canciones que quieres tener cerca.
+      </p>
       <div id="favoriteList"></div>
     </section>
 
     <!-- PLAYLISTS -->
     <section id="listsView" class="view">
-      <p class="eyebrow">ORGANIZA TU MÚSICA</p>
-      <h2>Mis listas</h2>
-      <p class="muted">Pronto podrás organizar tus canciones en colecciones.</p>
+      <p class="eyebrow" data-i18n="organizeMusic">ORGANIZA TU MÚSICA</p>
+      <h2 data-i18n="myLists">Mis listas</h2>
+      <p class="muted" data-i18n="listsDescription">
+        Organiza canciones para la iglesia, ensayos y tiempos de adoración.
+      </p>
     </section>
 
     <!-- CATALOG -->
     <section id="catalogView" class="view">
-      <p class="eyebrow">DESCUBRE MÚSICA</p>
-      <h2>Biblioteca</h2>
-      <p class="muted">Explora las canciones disponibles en tu catálogo.</p>
+      <p class="eyebrow" data-i18n="discoverMusic">DESCUBRE MÚSICA</p>
+      <h2 data-i18n="library">Biblioteca</h2>
+      <p class="muted" data-i18n="libraryDescription">
+        Explora canciones de adoración en español e inglés.
+      </p>
     </section>
 
     <!-- RESOURCES -->
     <section id="resourcesView" class="view">
-      <p class="eyebrow">LA CUERDA 2.0</p>
-      <h2>Recursos</h2>
-      <p class="muted">Guarda una copia de tus canciones y favoritos.</p>
-      <button id="exportBtn">Exportar copia</button>
+      <p class="eyebrow">ZIMORA</p>
+      <h2 data-i18n="resources">Recursos</h2>
+      <p class="muted" data-i18n="resourcesDescription">
+        Guarda una copia de tus canciones y favoritos.
+      </p>
+      <button id="exportBtn" data-i18n="exportBackup">Exportar copia</button>
     </section>
 
     <!-- SONG -->
     <section id="songView" class="view">
-      <button id="backBtn" class="secondary">← Volver</button>
+      <button id="backBtn" class="secondary" data-i18n="back">← Volver</button>
 
       <div class="song-heading">
         <p id="songArtist" class="song-detail-artist"></p>
@@ -125,35 +144,33 @@
         <button id="favoriteBtn" class="favorite-large">♡</button>
       </div>
 
-      <!-- MUSICAL INFORMATION -->
       <div class="song-info-panel">
         <div class="song-info-item">
-          <span>TONO</span>
+          <span data-i18n="key">TONO</span>
           <strong id="songKey">—</strong>
         </div>
 
         <div class="song-info-item">
-          <span>TEMPO</span>
+          <span data-i18n="tempo">TEMPO</span>
           <strong id="songTempo">—</strong>
         </div>
 
         <div class="song-info-item">
-          <span>COMPÁS</span>
+          <span data-i18n="timeSignature">COMPÁS</span>
           <strong id="songTime">—</strong>
         </div>
 
         <div class="song-info-item">
-          <span>GÉNERO</span>
+          <span data-i18n="genre">GÉNERO</span>
           <strong id="songGenre">—</strong>
         </div>
 
         <div class="song-info-rhythm">
-          <span>RITMO</span>
+          <span data-i18n="rhythm">RITMO</span>
           <strong id="songRhythm">Por definir</strong>
         </div>
       </div>
 
-      <!-- TRANSPOSITION AND INSTRUMENT -->
       <div class="toolbar">
         <button id="downBtn" aria-label="Bajar tono">−</button>
         <span id="transposeLabel">Tono: 0</span>
@@ -161,81 +178,91 @@
         <button id="modeBtn">Guitarra</button>
       </div>
 
-      <!-- LYRICS AND CHORDS -->
       <div id="chordsArea" class="lyrics"></div>
 
-      <button id="editCurrent" class="secondary">Editar canción</button>
+      <button id="editCurrent" class="secondary" data-i18n="editSong">
+        Editar canción
+      </button>
     </section>
 
     <!-- EDITOR -->
     <section id="editorView" class="view">
-      <button id="cancelEdit" class="secondary">← Cancelar</button>
-      <h2 id="editorHeading">Nueva canción</h2>
+      <button id="cancelEdit" class="secondary" data-i18n="cancel">← Cancelar</button>
+      <h2 id="editorHeading" data-i18n="newSong">Nueva canción</h2>
 
-      <label>Título
-        <input id="titleInput" placeholder="Nombre de la canción">
+      <label>
+        <span data-i18n="title">Título</span>
+        <input id="titleInput" data-i18n-placeholder="songTitlePlaceholder"
+          placeholder="Nombre de la canción">
       </label>
 
-      <label>Artista
-        <input id="artistInput" placeholder="Nombre del artista">
+      <label>
+        <span data-i18n="artist">Artista</span>
+        <input id="artistInput" data-i18n-placeholder="artistPlaceholder"
+          placeholder="Nombre del artista">
       </label>
 
-      <label>Letra y acordes
+      <label>
+        <span data-i18n="lyricsAndChords">Letra y acordes</span>
         <textarea id="linesInput" rows="12"
+          data-i18n-placeholder="lyricsPlaceholder"
           placeholder="G|Escribe tu letra aquí"></textarea>
       </label>
 
-      <p class="muted">
+      <p class="muted" data-i18n="chordInstructions">
         Escribe un acorde, el símbolo | y después la línea de letra.
       </p>
 
-      <!-- MUSICAL DETAILS -->
       <div class="editor-music-details">
-        <h3>Información musical</h3>
+        <h3 data-i18n="musicalInformation">Información musical</h3>
 
-        <label>Tonalidad
+        <label>
+          <span data-i18n="key">Tonalidad</span>
           <input id="keyInput" placeholder="Ej. G, A minor, F#">
         </label>
 
-        <label>Tempo (BPM)
+        <label>
+          <span data-i18n="tempo">Tempo (BPM)</span>
           <input id="tempoInput" type="number"
             min="1" max="300" placeholder="Ej. 76">
         </label>
 
-        <label>Compás
+        <label>
+          <span data-i18n="timeSignature">Compás</span>
           <input id="timeInput" placeholder="Ej. 4/4">
         </label>
 
-        <label>Género
-          <input id="genreInput" placeholder="Ej. Worship, Bachata">
+        <label>
+          <span data-i18n="genre">Género</span>
+          <input id="genreInput" placeholder="Ej. Worship, Himno">
         </label>
 
-        <label>Ritmo / Patrón
-          <input id="rhythmInput"
-            placeholder="Ej. Balada suave, bachata tradicional">
+        <label>
+          <span data-i18n="rhythm">Ritmo / Patrón</span>
+          <input id="rhythmInput" placeholder="Ej. Balada suave">
         </label>
       </div>
 
-      <button id="saveSong">Guardar canción</button>
+      <button id="saveSong" data-i18n="saveSong">Guardar canción</button>
     </section>
   </main>
 
   <!-- BOTTOM NAVIGATION -->
   <nav>
     <button data-view="searchView" class="selected">
-      <span>⌕</span><small>Inicio</small>
+      <span>⌕</span><small data-i18n="home">Inicio</small>
     </button>
     <button data-view="favoritesView">
-      <span>♡</span><small>Favoritos</small>
+      <span>♡</span><small data-i18n="favorites">Favoritos</small>
     </button>
     <button data-view="listsView">
-      <span>☷</span><small>Mis listas</small>
+      <span>☷</span><small data-i18n="myLists">Mis listas</small>
     </button>
     <button data-view="catalogView">
-      <span>▤</span><small>Biblioteca</small>
+      <span>▤</span><small data-i18n="library">Biblioteca</small>
     </button>
     <button data-view="resourcesView">
-      <span>⚙</span><small>Recursos</small>
+      <span>⚙</span><small data-i18n="resources">Recursos</small>
     </button>
   </nav>
 
