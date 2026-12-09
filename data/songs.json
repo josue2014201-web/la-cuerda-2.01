@@ -1,7 +1,19 @@
 
 {
-  "version": 1,
+  "schemaVersion": 2,
+  "version": 2,
   "updatedAt": "2026-12-08",
+  "catalog": {
+    "name": "ZIMORA",
+    "description": "A growing music library for musicians across instruments.",
+    "supportedInstruments": [
+      "guitar",
+      "piano",
+      "bass",
+      "ukulele",
+      "other"
+    ]
+  },
   "songs": [
     {
       "id": "amazing-grace",
@@ -9,12 +21,46 @@
       "artist": "John Newton",
       "category": "Christian",
       "key": "G",
+      "tempo": null,
+      "timeSignature": "3/4",
+      "rhythm": "Traditional hymn",
       "source": "Public domain",
+      "rights": {
+        "composition": "public-domain",
+        "lyrics": "public-domain",
+        "arrangement": "ZIMORA starter arrangement"
+      },
+      "review": {
+        "status": "needs-review",
+        "verified": false,
+        "reviewedBy": null,
+        "reviewedAt": null
+      },
+      "arrangement": {
+        "format": "chord-over-lyric",
+        "supportedInstruments": [
+          "guitar",
+          "piano"
+        ],
+        "instrumentSpecificVoicings": false
+      },
       "lines": [
-        {"chord": "G", "lyric": "Amazing grace! How sweet the sound"},
-        {"chord": "C", "lyric": "That saved a wretch like me"},
-        {"chord": "G", "lyric": "I once was lost, but now am found"},
-        {"chord": "D", "lyric": "Was blind, but now I see"}
+        {
+          "chord": "G",
+          "lyric": "Amazing grace! How sweet the sound"
+        },
+        {
+          "chord": "C",
+          "lyric": "That saved a wretch like me"
+        },
+        {
+          "chord": "G",
+          "lyric": "I once was lost, but now am found"
+        },
+        {
+          "chord": "D",
+          "lyric": "Was blind, but now I see"
+        }
       ]
     },
     {
@@ -23,12 +69,46 @@
       "artist": "Reginald Heber",
       "category": "Christian",
       "key": "D",
+      "tempo": null,
+      "timeSignature": "4/4",
+      "rhythm": "Traditional hymn",
       "source": "Public domain",
+      "rights": {
+        "composition": "public-domain",
+        "lyrics": "public-domain",
+        "arrangement": "ZIMORA starter arrangement"
+      },
+      "review": {
+        "status": "needs-review",
+        "verified": false,
+        "reviewedBy": null,
+        "reviewedAt": null
+      },
+      "arrangement": {
+        "format": "chord-over-lyric",
+        "supportedInstruments": [
+          "guitar",
+          "piano"
+        ],
+        "instrumentSpecificVoicings": false
+      },
       "lines": [
-        {"chord": "D", "lyric": "Holy, holy, holy! Lord God Almighty!"},
-        {"chord": "G", "lyric": "Early in the morning our song shall rise to Thee"},
-        {"chord": "D", "lyric": "Holy, holy, holy! Merciful and mighty"},
-        {"chord": "A", "lyric": "God in three Persons, blessed Trinity"}
+        {
+          "chord": "D",
+          "lyric": "Holy, holy, holy! Lord God Almighty!"
+        },
+        {
+          "chord": "G",
+          "lyric": "Early in the morning our song shall rise to Thee"
+        },
+        {
+          "chord": "D",
+          "lyric": "Holy, holy, holy! Merciful and mighty"
+        },
+        {
+          "chord": "A",
+          "lyric": "God in three Persons, blessed Trinity"
+        }
       ]
     },
     {
@@ -37,12 +117,46 @@
       "artist": "Traditional",
       "category": "Traditional",
       "key": "C",
+      "tempo": null,
+      "timeSignature": "4/4",
+      "rhythm": "Traditional jazz / gospel",
       "source": "Traditional",
+      "rights": {
+        "composition": "traditional",
+        "lyrics": "traditional",
+        "arrangement": "ZIMORA starter arrangement"
+      },
+      "review": {
+        "status": "needs-review",
+        "verified": false,
+        "reviewedBy": null,
+        "reviewedAt": null
+      },
+      "arrangement": {
+        "format": "chord-over-lyric",
+        "supportedInstruments": [
+          "guitar",
+          "piano"
+        ],
+        "instrumentSpecificVoicings": false
+      },
       "lines": [
-        {"chord": "C", "lyric": "Oh, when the saints go marching in"},
-        {"chord": "F", "lyric": "Oh, when the saints go marching in"},
-        {"chord": "C", "lyric": "Oh Lord, I want to be in that number"},
-        {"chord": "G", "lyric": "When the saints go marching in"}
+        {
+          "chord": "C",
+          "lyric": "Oh, when the saints go marching in"
+        },
+        {
+          "chord": "F",
+          "lyric": "Oh, when the saints go marching in"
+        },
+        {
+          "chord": "C",
+          "lyric": "Oh Lord, I want to be in that number"
+        },
+        {
+          "chord": "G",
+          "lyric": "When the saints go marching in"
+        }
       ]
     },
     {
@@ -51,12 +165,46 @@
       "artist": "Traditional",
       "category": "Traditional",
       "key": "Am",
+      "tempo": null,
+      "timeSignature": "6/8",
+      "rhythm": "Traditional folk",
       "source": "Traditional instrumental",
+      "rights": {
+        "composition": "traditional",
+        "lyrics": "instrumental",
+        "arrangement": "ZIMORA starter arrangement"
+      },
+      "review": {
+        "status": "needs-review",
+        "verified": false,
+        "reviewedBy": null,
+        "reviewedAt": null
+      },
+      "arrangement": {
+        "format": "chord-over-lyric",
+        "supportedInstruments": [
+          "guitar",
+          "piano"
+        ],
+        "instrumentSpecificVoicings": false
+      },
       "lines": [
-        {"chord": "Am", "lyric": "Instrumental progression"},
-        {"chord": "G", "lyric": "Continue the melody"},
-        {"chord": "Am", "lyric": "Return to the main theme"},
-        {"chord": "E", "lyric": "Resolve to A minor"}
+        {
+          "chord": "Am",
+          "lyric": "Instrumental progression"
+        },
+        {
+          "chord": "G",
+          "lyric": "Continue the melody"
+        },
+        {
+          "chord": "Am",
+          "lyric": "Return to the main theme"
+        },
+        {
+          "chord": "E",
+          "lyric": "Resolve to A minor"
+        }
       ]
     }
   ]
