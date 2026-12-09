@@ -1,7 +1,7 @@
 
 {
   "schemaVersion": 2,
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-08",
   "catalog": {
     "name": "ZIMORA",
@@ -38,29 +38,14 @@
       },
       "arrangement": {
         "format": "chord-over-lyric",
-        "supportedInstruments": [
-          "guitar",
-          "piano"
-        ],
+        "supportedInstruments": ["guitar", "piano"],
         "instrumentSpecificVoicings": false
       },
       "lines": [
-        {
-          "chord": "G",
-          "lyric": "Amazing grace! How sweet the sound"
-        },
-        {
-          "chord": "C",
-          "lyric": "That saved a wretch like me"
-        },
-        {
-          "chord": "G",
-          "lyric": "I once was lost, but now am found"
-        },
-        {
-          "chord": "D",
-          "lyric": "Was blind, but now I see"
-        }
+        {"chord": "G", "lyric": "Amazing grace! How sweet the sound"},
+        {"chord": "C", "lyric": "That saved a wretch like me"},
+        {"chord": "G", "lyric": "I once was lost, but now am found"},
+        {"chord": "D", "lyric": "Was blind, but now I see"}
       ]
     },
     {
@@ -86,29 +71,14 @@
       },
       "arrangement": {
         "format": "chord-over-lyric",
-        "supportedInstruments": [
-          "guitar",
-          "piano"
-        ],
+        "supportedInstruments": ["guitar", "piano"],
         "instrumentSpecificVoicings": false
       },
       "lines": [
-        {
-          "chord": "D",
-          "lyric": "Holy, holy, holy! Lord God Almighty!"
-        },
-        {
-          "chord": "G",
-          "lyric": "Early in the morning our song shall rise to Thee"
-        },
-        {
-          "chord": "D",
-          "lyric": "Holy, holy, holy! Merciful and mighty"
-        },
-        {
-          "chord": "A",
-          "lyric": "God in three Persons, blessed Trinity"
-        }
+        {"chord": "D", "lyric": "Holy, holy, holy! Lord God Almighty!"},
+        {"chord": "G", "lyric": "Early in the morning our song shall rise to Thee"},
+        {"chord": "D", "lyric": "Holy, holy, holy! Merciful and mighty"},
+        {"chord": "A", "lyric": "God in three Persons, blessed Trinity"}
       ]
     },
     {
@@ -134,29 +104,14 @@
       },
       "arrangement": {
         "format": "chord-over-lyric",
-        "supportedInstruments": [
-          "guitar",
-          "piano"
-        ],
+        "supportedInstruments": ["guitar", "piano"],
         "instrumentSpecificVoicings": false
       },
       "lines": [
-        {
-          "chord": "C",
-          "lyric": "Oh, when the saints go marching in"
-        },
-        {
-          "chord": "F",
-          "lyric": "Oh, when the saints go marching in"
-        },
-        {
-          "chord": "C",
-          "lyric": "Oh Lord, I want to be in that number"
-        },
-        {
-          "chord": "G",
-          "lyric": "When the saints go marching in"
-        }
+        {"chord": "C", "lyric": "Oh, when the saints go marching in"},
+        {"chord": "F", "lyric": "Oh, when the saints go marching in"},
+        {"chord": "C", "lyric": "Oh Lord, I want to be in that number"},
+        {"chord": "G", "lyric": "When the saints go marching in"}
       ]
     },
     {
@@ -182,29 +137,198 @@
       },
       "arrangement": {
         "format": "chord-over-lyric",
-        "supportedInstruments": [
-          "guitar",
-          "piano"
-        ],
+        "supportedInstruments": ["guitar", "piano"],
         "instrumentSpecificVoicings": false
       },
       "lines": [
-        {
-          "chord": "Am",
-          "lyric": "Instrumental progression"
-        },
-        {
-          "chord": "G",
-          "lyric": "Continue the melody"
-        },
-        {
-          "chord": "Am",
-          "lyric": "Return to the main theme"
-        },
-        {
-          "chord": "E",
-          "lyric": "Resolve to A minor"
-        }
+        {"chord": "Am", "lyric": "Instrumental progression"},
+        {"chord": "G", "lyric": "Continue the melody"},
+        {"chord": "Am", "lyric": "Return to the main theme"},
+        {"chord": "E", "lyric": "Resolve to A minor"}
+      ]
+    },
+    {
+      "id": "digno-marcos-brunet",
+      "title": "Digno",
+      "artist": "Marcos Brunet",
+      "category": "Worship",
+      "key": "E",
+      "tempo": 65,
+      "timeSignature": "4/4",
+      "rhythm": "Contemporary worship",
+      "source": "Chord-reference research",
+      "rights": {
+        "composition": "copyrighted",
+        "lyrics": "copyrighted",
+        "arrangement": "ZIMORA chord outline; review required"
+      },
+      "review": {
+        "status": "needs-review",
+        "verified": false,
+        "reviewedBy": null,
+        "reviewedAt": null
+      },
+      "arrangement": {
+        "format": "chord-over-lyric",
+        "supportedInstruments": ["guitar", "piano"],
+        "instrumentSpecificVoicings": false
+      },
+      "lines": [
+        {"chord": "E", "lyric": "Intro"},
+        {"chord": "E", "lyric": "Verse"},
+        {"chord": "C#m", "lyric": "Verse"},
+        {"chord": "F#m7", "lyric": "Verse"},
+        {"chord": "E/G#", "lyric": "Verse"},
+        {"chord": "B", "lyric": "Verse"},
+        {"chord": "F#m7", "lyric": "Pre-chorus"},
+        {"chord": "Am", "lyric": "Pre-chorus"},
+        {"chord": "E/G#", "lyric": "Pre-chorus"},
+        {"chord": "B", "lyric": "Pre-chorus"},
+        {"chord": "E", "lyric": "Chorus"},
+        {"chord": "C#m", "lyric": "Chorus"},
+        {"chord": "B", "lyric": "Chorus"},
+        {"chord": "A", "lyric": "Chorus"},
+        {"chord": "Am", "lyric": "Chorus"}
+      ]
+    },
+    {
+      "id": "santo-por-siempre",
+      "title": "Santo por Siempre",
+      "artist": "Bethel Music",
+      "category": "Worship",
+      "key": "C",
+      "tempo": 72,
+      "timeSignature": "4/4",
+      "rhythm": "Contemporary worship",
+      "source": "Chord-reference research",
+      "rights": {
+        "composition": "copyrighted",
+        "lyrics": "copyrighted",
+        "arrangement": "ZIMORA chord outline; review required"
+      },
+      "review": {
+        "status": "needs-review",
+        "verified": false,
+        "reviewedBy": null,
+        "reviewedAt": null
+      },
+      "arrangement": {
+        "format": "chord-over-lyric",
+        "supportedInstruments": ["guitar", "piano"],
+        "instrumentSpecificVoicings": false
+      },
+      "lines": [
+        {"chord": "C", "lyric": "Intro"},
+        {"chord": "Em", "lyric": "Intro"},
+        {"chord": "D", "lyric": "Intro"},
+        {"chord": "G/B", "lyric": "Intro"},
+        {"chord": "Em", "lyric": "Intro"},
+        {"chord": "D", "lyric": "Intro"},
+        {"chord": "G", "lyric": "Verse"},
+        {"chord": "C", "lyric": "Verse"},
+        {"chord": "G", "lyric": "Verse"},
+        {"chord": "Em", "lyric": "Verse"},
+        {"chord": "D", "lyric": "Verse"},
+        {"chord": "C", "lyric": "Verse"},
+        {"chord": "C", "lyric": "Pre-chorus"},
+        {"chord": "Em", "lyric": "Pre-chorus"},
+        {"chord": "D", "lyric": "Pre-chorus"},
+        {"chord": "Em", "lyric": "Pre-chorus"},
+        {"chord": "D", "lyric": "Pre-chorus"},
+        {"chord": "C", "lyric": "Pre-chorus"},
+        {"chord": "C", "lyric": "Chorus"},
+        {"chord": "Em", "lyric": "Chorus"},
+        {"chord": "D", "lyric": "Chorus"},
+        {"chord": "G/B", "lyric": "Chorus"},
+        {"chord": "Am/E", "lyric": "Chorus"},
+        {"chord": "Dsus4", "lyric": "Chorus"},
+        {"chord": "G", "lyric": "Chorus"}
+      ]
+    },
+    {
+      "id": "cuan-grande-es-el",
+      "title": "Cuán Grande es Él",
+      "artist": "Stuart K. Hine",
+      "category": "Hymn",
+      "key": "G",
+      "tempo": null,
+      "timeSignature": "4/4",
+      "rhythm": "Traditional hymn",
+      "source": "Public-domain composition; Spanish translation rights to be checked",
+      "rights": {
+        "composition": "public-domain",
+        "lyrics": "translation-rights-unknown",
+        "arrangement": "ZIMORA starter arrangement"
+      },
+      "review": {
+        "status": "needs-review",
+        "verified": false,
+        "reviewedBy": null,
+        "reviewedAt": null
+      },
+      "arrangement": {
+        "format": "chord-over-lyric",
+        "supportedInstruments": ["guitar", "piano"],
+        "instrumentSpecificVoicings": false
+      },
+      "lines": [
+        {"chord": "G", "lyric": "Verse"},
+        {"chord": "C", "lyric": "Verse"},
+        {"chord": "G", "lyric": "Verse"},
+        {"chord": "D", "lyric": "Verse"},
+        {"chord": "Em7", "lyric": "Verse"},
+        {"chord": "D", "lyric": "Verse"},
+        {"chord": "G", "lyric": "Verse"},
+        {"chord": "D", "lyric": "Chorus"},
+        {"chord": "G", "lyric": "Chorus"},
+        {"chord": "C", "lyric": "Chorus"},
+        {"chord": "G", "lyric": "Chorus"},
+        {"chord": "D/F#", "lyric": "Chorus"},
+        {"chord": "Em7", "lyric": "Chorus"},
+        {"chord": "C", "lyric": "Chorus"},
+        {"chord": "Dsus", "lyric": "Chorus"},
+        {"chord": "G", "lyric": "Chorus"}
+      ]
+    },
+    {
+      "id": "a-dios-sea-la-gloria",
+      "title": "A Dios Sea la Gloria",
+      "artist": "Fanny Crosby",
+      "category": "Hymn",
+      "key": "G",
+      "tempo": null,
+      "timeSignature": "4/4",
+      "rhythm": "Traditional gospel hymn",
+      "source": "Public domain",
+      "rights": {
+        "composition": "public-domain",
+        "lyrics": "public-domain",
+        "arrangement": "ZIMORA starter arrangement"
+      },
+      "review": {
+        "status": "needs-review",
+        "verified": false,
+        "reviewedBy": null,
+        "reviewedAt": null
+      },
+      "arrangement": {
+        "format": "chord-over-lyric",
+        "supportedInstruments": ["guitar", "piano"],
+        "instrumentSpecificVoicings": false
+      },
+      "lines": [
+        {"chord": "G", "lyric": "Verse"},
+        {"chord": "D", "lyric": "Verse"},
+        {"chord": "G", "lyric": "Verse"},
+        {"chord": "C", "lyric": "Verse"},
+        {"chord": "G", "lyric": "Verse"},
+        {"chord": "D", "lyric": "Verse"},
+        {"chord": "G", "lyric": "Verse"},
+        {"chord": "G", "lyric": "Chorus"},
+        {"chord": "C", "lyric": "Chorus"},
+        {"chord": "G", "lyric": "Chorus"},
+        {"chord": "D", "lyric": "Chorus"},
+        {"chord": "G", "lyric": "Chorus"}
       ]
     }
   ]
